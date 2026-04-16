@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizHost — Coding Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--bg:#08090d;--s1:#13141f;--s2:#1a1b2e;--s3:#21223a;--ac:#4f6ef7;--ach:#6b85ff;--gr:#22d3a0;--rd:#f45b69;--am:#f7b731;--tx:#eeeef5;--mu:#6b6d85;--mu2:#9596ae;--b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--gw:rgba(79,110,247,0.28);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;}
+.pg{display:none;}.pg.act{display:block;}
+#pg-loading.act{display:flex;min-height:100vh;align-items:center;justify-content:center;}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem 1.1rem;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:.83rem;font-weight:500;cursor:pointer;transition:all .15s;border:none;}
+.bp{background:var(--ac);color:#fff;width:100%;justify-content:center;padding:.8rem;}
+.bp:hover{background:var(--ach);}
+.bg{background:transparent;color:var(--mu2);border:1px solid var(--b1);}.bg:hover{color:var(--tx);border-color:var(--b2);}
+.btn-run{background:var(--s3);color:var(--tx);border:1px solid var(--b2);padding:.32rem .9rem;font-size:.78rem;}
+.btn-run:hover{border-color:var(--ac);color:var(--ac);}
+.btn-run.running{color:var(--am);border-color:rgba(247,183,49,.4);cursor:not-allowed;}
+.btn-submit{background:var(--ac);color:#fff;padding:.32rem .9rem;font-size:.78rem;}
+.btn-submit:hover{background:var(--ach);}
+
+/* FORM */
+.field{margin-bottom:.95rem;}
+.field label{display:block;font-size:.74rem;font-weight:500;color:var(--mu2);margin-bottom:.28rem;}
+.field input{width:100%;padding:.7rem 1rem;border-radius:9px;border:1px solid var(--b2);background:var(--s2);color:var(--tx);font-family:'Space Grotesk',sans-serif;font-size:.9rem;outline:none;transition:border-color .15s;}
+.field input:focus{border-color:var(--ac);}
+.alert{padding:.65rem 1rem;border-radius:8px;font-size:.82rem;margin-bottom:.9rem;display:none;}
+.alert-err{background:rgba(244,91,105,.1);border:1px solid rgba(244,91,105,.25);color:#f87882;}
+.alert-warn{background:rgba(247,183,49,.07);border:1px solid rgba(247,183,49,.22);color:var(--am);}
+
+/* CENTER PAGES */
+.center-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.center-card{background:var(--s1);border:1px solid var(--b2);border-radius:20px;padding:2.5rem;text-align:center;max-width:440px;width:100%;}
+.center-title{font-family:'Instrument Serif',serif;font-size:1.9rem;margin-bottom:.5rem;}
+
+/* EXAM SPLIT LAYOUT */
+#pg-exam{height:100vh;overflow:hidden;}
+.exam-split{display:flex;height:100vh;}
+.exam-left{width:42%;min-width:320px;border-right:1px solid var(--b1);display:flex;flex-direction:column;background:var(--bg);}
+.exam-right{flex:1;display:flex;flex-direction:column;background:var(--s1);min-width:0;}
+
+/* TOP BAR (spans both panels) */
+.exam-topbar{background:var(--s1);border-bottom:1px solid var(--b1);padding:.85rem 1.2rem;display:flex;align-items:center;gap:.9rem;flex-shrink:0;}
+.exam-title-sm{font-weight:600;font-size:.9rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer-num{font-family:'Instrument Serif',serif;font-size:1.5rem;font-weight:700;flex-shrink:0;transition:color .3s;}
+.timer-num.warn{color:var(--am);}
+.timer-num.crit{color:var(--rd);}
+.timer-lbl{font-size:.66rem;color:var(--mu2);}
+
+/* LEFT: PROBLEM PANEL */
+.prob-panel{flex:1;overflow-y:auto;padding:1.3rem;}
+.prob-label{font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-bottom:.5rem;}
+.prob-title{font-size:1.05rem;font-weight:700;margin-bottom:.9rem;line-height:1.35;}
+.prob-body{font-size:.88rem;line-height:1.68;color:var(--tx);white-space:pre-wrap;margin-bottom:1.4rem;}
+.tc-section-label{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu2);margin-bottom:.6rem;}
+.tc-card{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:.85rem;margin-bottom:.65rem;}
+.tc-num{font-size:.72rem;font-weight:600;color:var(--ac);margin-bottom:.4rem;}
+.tc-io{display:flex;gap:.5rem;}
+.tc-box{flex:1;background:var(--bg);padding:.5rem .65rem;border-radius:6px;min-height:30px;}
+.tc-box-label{font-size:.62rem;color:var(--mu2);text-transform:uppercase;margin-bottom:.2rem;}
+.tc-box-val{font-family:monospace;font-size:.76rem;white-space:pre-wrap;color:var(--tx);}
+
+/* RIGHT: EDITOR PANEL */
+.editor-topbar{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1rem;background:var(--s2);border-bottom:1px solid var(--b1);flex-shrink:0;gap:.5rem;}
+.file-label{font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:.4rem;}
+.lang-select-wrap{display:flex;align-items:center;gap:.5rem;}
+.lang-select-wrap label{font-size:.72rem;color:var(--mu2);}
+.lang-select{background:var(--s3);border:1px solid var(--b2);color:var(--tx);font-family:'Space Grotesk',sans-serif;font-size:.78rem;padding:.28rem .55rem;border-radius:6px;outline:none;cursor:pointer;}
+.lang-select:focus{border-color:var(--ac);}
+.lang-select option{background:var(--s2);}
+.editor-actions{display:flex;gap:.4rem;flex-shrink:0;}
+
+.editor-area{flex:1;position:relative;display:flex;flex-direction:column;min-height:0;}
+.code-editor{flex:1;padding:1rem;background:var(--bg);color:var(--tx);font-family:'JetBrains Mono','Fira Mono',monospace;font-size:.84rem;border:none;outline:none;resize:none;line-height:1.6;white-space:pre;tab-size:4;}
+.code-editor::placeholder{color:var(--mu);}
+
+/* CONSOLE */
+.console-wrap{height:32%;min-height:120px;border-top:1px solid var(--b1);background:var(--s2);display:flex;flex-direction:column;flex-shrink:0;}
+.console-head{padding:.45rem 1rem;font-size:.68rem;font-weight:600;color:var(--mu2);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;}
+.console-out{flex:1;padding:.75rem 1rem;font-family:monospace;font-size:.76rem;overflow-y:auto;white-space:pre-wrap;line-height:1.55;}
+.c-pass{color:var(--gr);}
+.c-fail{color:var(--rd);}
+.c-warn{color:var(--am);}
+.c-info{color:var(--ac);}
+.c-bold{font-weight:700;}
+
+/* STATUS BAR */
+.status-bar{padding:.35rem 1rem;background:var(--bg);border-top:1px solid var(--b1);font-size:.7rem;color:var(--mu);display:flex;gap:1.2rem;flex-shrink:0;}
+.sb-item{display:flex;align-items:center;gap:.3rem;}
+.sb-dot{width:6px;height:6px;border-radius:50%;}
+.sb-dot.ready{background:var(--gr);}
+.sb-dot.running{background:var(--am);}
+.sb-dot.error{background:var(--rd);}
+
+/* OVERLAY */
+.ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:1rem;}
+.ov.open{display:flex;}
+.ocard{background:var(--s1);border:1px solid var(--b2);border-radius:18px;padding:2rem;max-width:380px;width:100%;text-align:center;}
+.ocard h2{font-family:'Instrument Serif',serif;font-size:1.5rem;margin-bottom:.4rem;}
+.ocard p{font-size:.83rem;color:var(--mu2);margin-bottom:1.3rem;line-height:1.6;}
+.ocard-btns{display:flex;gap:.55rem;justify-content:center;}
+
+/* SPINNER */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SCORE BADGE */
+.score-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border-radius:100px;font-size:.78rem;font-weight:600;margin-top:.6rem;}
+.sb-great{background:rgba(34,211,160,.12);color:var(--gr);}
+.sb-ok{background:rgba(247,183,49,.1);color:var(--am);}
+.sb-fail{background:rgba(244,91,105,.1);color:var(--rd);}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="pg act" id="pg-loading"><div style="font-size:.9rem;color:var(--mu2)">Loading exam…</div></div>
+
+<!-- NOT FOUND -->
+<div class="pg" id="pg-notfound">
+  <div class="center-wrap"><div class="center-card">
+    <div style="font-size:2.8rem;margin-bottom:.8rem">🔍</div>
+    <div class="center-title">Exam not found</div>
+    <p style="font-size:.85rem;color:var(--mu2);margin-bottom:1.5rem">Invalid or removed link.</p>
+    <a href="qh2-index.html" style="color:var(--ac)">← Back to QuizHost</a>
+  </div></div>
+</div>
+
+<!-- CLOSED -->
+<div class="pg" id="pg-closed">
+  <div class="center-wrap"><div class="center-card">
+    <div style="font-size:2.8rem;margin-bottom:.8rem">🔒</div>
+    <div class="center-title">Exam closed</div>
+    <p style="font-size:.85rem;color:var(--mu2);margin-bottom:1.5rem" id="closed-msg">This exam is no longer accepting submissions.</p>
+    <a href="qh2-student-dashboard.html" style="color:var(--ac)">← My dashboard</a>
+  </div></div>
+</div>
+
+<!-- LOGIN (Steps 1+2) -->
+<div class="pg" id="pg-login">
+  <div class="center-wrap"><div class="center-card">
+    <div id="lang-badge" style="display:inline-flex;padding:.25rem .8rem;border-radius:100px;background:rgba(79,110,247,.1);color:var(--ac);font-size:.78rem;margin-bottom:.9rem">💻 Coding Exam</div>
+    <div class="center-title" id="reg-title">Loading…</div>
+    <div id="reg-meta" style="font-size:.78rem;color:var(--mu2);margin-bottom:1.2rem"></div>
+    <div class="alert alert-warn" id="reg-warn"></div>
+    <div class="alert alert-err" id="reg-err"></div>
+    <p style="font-size:.82rem;color:var(--mu2);margin-bottom:1.1rem">Sign in with your student account to take this exam.</p>
+    <div class="field"><label>Email address</label><input type="email" id="li-email" placeholder="you@school.edu" autocomplete="email"></div>
+    <div class="field"><label>Password</label><input type="password" id="li-pass" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn bp" onclick="doStudentLogin()" style="margin-bottom:.7rem">Enter exam →</button>
+    <p style="font-size:.77rem;color:var(--mu2)">No account? <a href="qh2-index.html" style="color:var(--ac)">Register on QuizHost</a></p>
+  </div></div>
+</div>
+
+<!-- EXAM SCREEN (Step 3) -->
+<div class="pg" id="pg-exam">
+  <div class="exam-split">
+
+    <!-- LEFT: PROBLEM -->
+    <div class="exam-left">
+      <div class="exam-topbar">
+        <div class="exam-title-sm" id="e-title-bar">Exam</div>
+        <div style="display:flex;align-items:center;gap:.4rem">
+          <span class="timer-lbl">Time left</span>
+          <div class="timer-num" id="timer-display">00:00</div>
+        </div>
+      </div>
+      <div class="prob-panel">
+        <div class="prob-label">Problem statement</div>
+        <div class="prob-title" id="p-title"></div>
+        <div class="prob-body" id="p-desc"></div>
+        <div id="p-tcs"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: EDITOR -->
+    <div class="exam-right">
+      <div class="editor-topbar">
+        <div class="file-label">
+          <span id="lang-icon-bar">💻</span>
+          <span id="file-label-bar">main.java</span>
+        </div>
+        <!-- Language selector — student can override if host allowed multiple, or locked to one -->
+        <div class="lang-select-wrap" id="lang-selector-wrap">
+          <label>Language:</label>
+          <select class="lang-select" id="lang-select" onchange="onLangChange()">
+            <!-- populated on exam load -->
+          </select>
+        </div>
+        <div class="editor-actions">
+          <button class="btn btn-run" id="run-btn" onclick="runCode()">▶ Run</button>
+          <button class="btn btn-submit" onclick="openConfirm()">Submit →</button>
+        </div>
+      </div>
+
+      <div class="editor-area">
+        <textarea class="code-editor" id="code-editor" spellcheck="false" placeholder="Write your code here…"></textarea>
+      </div>
+
+      <div class="console-wrap">
+        <div class="console-head">
+          <span>Console output</span>
+          <button class="btn bg" style="padding:.15rem .55rem;font-size:.68rem" onclick="clearConsole()">Clear</button>
+        </div>
+        <div class="console-out" id="console-out"><span class="c-info">Ready. Press ▶ Run to execute against test cases.</span></div>
+      </div>
+
+      <div class="status-bar">
+        <div class="sb-item"><div class="sb-dot ready" id="status-dot"></div><span id="status-text">Ready</span></div>
+        <div class="sb-item">Score: <span id="score-display" style="color:var(--tx)">—</span></div>
+        <div class="sb-item">Passed: <span id="passed-display" style="color:var(--gr)">0</span> / <span id="total-display">0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS (Step 5+6) -->
+<div class="pg" id="pg-results">
+  <div class="center-wrap"><div class="center-card">
+    <div style="font-size:3rem;margin-bottom:1rem" id="res-emoji">📬</div>
+    <div class="center-title" id="res-title">Submitted!</div>
+    <div style="font-size:.85rem;color:var(--mu2);margin-bottom:.5rem" id="res-sub">Your code has been submitted.</div>
+    <div id="res-score-wrap"></div>
+    <div style="margin-top:1.5rem"><a href="qh2-student-dashboard.html" style="color:var(--ac);font-size:.85rem">← Back to dashboard</a></div>
+  </div></div>
+</div>
+
+<!-- CONFIRM SUBMIT -->
+<div class="ov" id="ov-confirm">
+  <div class="ocard">
+    <h2>Submit exam?</h2>
+    <p id="confirm-msg">Lock in your code and submit? This cannot be undone.</p>
+    <div class="ocard-btns">
+      <button class="btn bg" onclick="closeConfirm()">Keep working</button>
+      <button class="btn" style="background:var(--ac);color:#fff" onclick="doSubmit()">Yes, submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- TIME UP -->
+<div class="ov" id="ov-timeup">
+  <div class="ocard">
+    <div style="font-size:2.5rem;margin-bottom:.7rem">⏰</div>
+    <h2>Time's up!</h2>
+    <p id="timeup-msg">The exam timer has ended.</p>
+    <div class="ocard-btns">
+      <button class="btn" style="background:var(--ac);color:#fff" onclick="handleTimeUp()">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="qh-core.js"></script>
+<script>
+/* ══════════════════════════════════════════
+   LANGUAGE DEFINITIONS (mirrors host file)
+   Students use this same map to build the
+   language selector and populate starters.
+═══════════════════════════════════════════ */
+const LANGS = {
+  java:       { pistonLang:'java',       pistonVer:'*', fileExt:'Main.java',  label:'Java',       icon:'☕',
+    starter:`import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Your code here\n    }\n}` },
+  python:     { pistonLang:'python',     pistonVer:'*', fileExt:'main.py',    label:'Python 3',   icon:'🐍',
+    starter:`import sys\n\nfor line in sys.stdin:\n    line = line.strip()\n    # process line\n    print(line)\n` },
+  cpp:        { pistonLang:'c++',        pistonVer:'*', fileExt:'main.cpp',   label:'C++',        icon:'⚙️',
+    starter:`#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Your code here\n    return 0;\n}` },
+  c:          { pistonLang:'c',          pistonVer:'*', fileExt:'main.c',     label:'C',          icon:'🔩',
+    starter:`#include <stdio.h>\n\nint main() {\n    // Your code here\n    return 0;\n}` },
+  javascript: { pistonLang:'javascript', pistonVer:'*', fileExt:'main.js',    label:'JavaScript', icon:'🟨',
+    starter:`const lines=[];\nprocess.stdin.resume();\nprocess.stdin.setEncoding('utf8');\nprocess.stdin.on('data',d=>lines.push(...d.split('\\n').map(l=>l.trim())));\nprocess.stdin.on('end',()=>{\n    // Your code here\n    console.log(lines[0]);\n});\n` },
+  typescript: { pistonLang:'typescript', pistonVer:'*', fileExt:'main.ts',    label:'TypeScript', icon:'🔷',
+    starter:`process.stdin.resume();\nprocess.stdin.setEncoding('utf8');\nconst lines:string[]=[];\nprocess.stdin.on('data',(d:string)=>lines.push(...d.split('\\n').map(l=>l.trim())));\nprocess.stdin.on('end',()=>{\n    console.log(lines[0]);\n});\n` },
+  go:         { pistonLang:'go',         pistonVer:'*', fileExt:'main.go',    label:'Go',         icon:'🐹',
+    starter:`package main\nimport ("bufio";"fmt";"os")\nfunc main() {\n    sc:=bufio.NewScanner(os.Stdin)\n    for sc.Scan(){\n        fmt.Println(sc.Text())\n    }\n}` },
+  rust:       { pistonLang:'rust',       pistonVer:'*', fileExt:'main.rs',    label:'Rust',       icon:'🦀',
+    starter:`use std::io::{self,BufRead};\nfn main(){\n    let stdin=io::stdin();\n    for line in stdin.lock().lines(){\n        let line=line.unwrap();\n        println!("{}",line);\n    }\n}` },
+};
+
+/* ══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let EXAM      = null;
+let STUDENT   = null;
+let START_TS  = 0;
+let TIMER_IV  = null;
+let SUBMITTED = false;
+let IS_RUNNING= false;
+let LAST_EVAL = { passed:0, total:0, correct:false, score:0, code:'' };
+let ACTIVE_LANG = 'java';   // current student-selected language key
+
+function show(id){ document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act')); document.getElementById(id).classList.add('act'); }
+
+/* ══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+(function init(){
+  const examId = window.location.hash.replace('#','').trim();
+  if(!examId){ show('pg-notfound'); return; }
+
+  const exam = QH.getExam(examId);
+  if(!exam || !exam.isCoding){ show('pg-notfound'); return; }
+  EXAM = exam;
+
+  const sess = QH.session();
+  if(sess && sess.role === 'student'){
+    const prev = QH.mySubs(sess.id).find(s => s.examId === examId);
+    if(prev){ showResultsPage(prev); return; }
+    STUDENT = sess;
+  }
+
+  if(QH.isExpired(exam) && exam.late === 'block'){
+    document.getElementById('closed-msg').textContent = 'This exam has ended and is no longer accepting submissions.';
+    show('pg-closed'); return;
+  }
+
+  renderLoginPage();
+  show('pg-login');
+})();
+
+/* ══════════════════════════════════════════
+   LOGIN PAGE
+═══════════════════════════════════════════ */
+function renderLoginPage(){
+  const q   = EXAM.questions[0];
+  const key = q?.language || 'java';
+  const L   = LANGS[key] || LANGS.java;
+
+  document.getElementById('lang-badge').textContent  = L.icon + ' ' + L.label + ' Coding Exam';
+  document.getElementById('reg-title').textContent   = EXAM.title;
+  document.getElementById('reg-meta').textContent    = `${EXAM.duration} min · ${EXAM.questions[0]?.points || EXAM.marks || 100} marks`;
+
+  if(QH.isExpired(EXAM)){
+    const w = document.getElementById('reg-warn');
+    w.textContent = '⏰ This exam is closed but late submissions are accepted.';
+    w.style.display = 'block';
+  }
+  const s = QH.session();
+  if(s && s.role === 'student') document.getElementById('li-email').value = s.email;
+}
+
+function doStudentLogin(){
+  const email = document.getElementById('li-email').value.trim();
+  const pass  = document.getElementById('li-pass').value;
+  const errEl = document.getElementById('reg-err');
+  errEl.style.display = 'none';
+
+  if(!email||!pass){ errEl.textContent='Enter email and password.'; errEl.style.display='block'; return; }
+  const res = QH.login({ email, password:pass, role:'student' });
+  if(!res.ok){ errEl.textContent=res.err; errEl.style.display='block'; return; }
+
+  const prev = QH.mySubs(res.user.id).find(s => s.examId === EXAM.id);
+  if(prev){ showResultsPage(prev); return; }
+
+  STUDENT = res.user;
+  startExam();
+}
+
+/* ══════════════════════════════════════════
+   START EXAM
+═══════════════════════════════════════════ */
+function startExam(){
+  const key = 'qh_start_' + EXAM.id + '_' + STUDENT.id;
+  let ts = parseInt(localStorage.getItem(key) || '0');
+  if(!ts){ ts = Date.now(); localStorage.setItem(key, ts); }
+  START_TS = ts;
+
+  const q = EXAM.questions[0];
+  /* ── Set active language from exam config ── */
+  ACTIVE_LANG = q?.language || 'java';
+
+  /* ── Build language selector ── */
+  buildLangSelector(q);
+
+  /* ── Problem panel ── */
+  document.getElementById('e-title-bar').textContent = EXAM.title;
+  document.getElementById('p-title').textContent     = EXAM.title;
+  document.getElementById('p-desc').textContent      = q?.text || '';
+
+  /* ── Public test cases ── */
+  const pubTCs = (q?.testCases || []).filter(tc => tc.isPublic);
+  document.getElementById('p-tcs').innerHTML = pubTCs.length
+    ? `<div class="tc-section-label">Public examples</div>` +
+      pubTCs.map((tc, i) => `
+        <div class="tc-card">
+          <div class="tc-num">Example ${i+1}</div>
+          <div class="tc-io">
+            <div class="tc-box"><div class="tc-box-label">Input</div><div class="tc-box-val">${escHtml(tc.input || '(empty)')}</div></div>
+            <div class="tc-box"><div class="tc-box-label">Expected output</div><div class="tc-box-val">${escHtml(tc.output || '(empty)')}</div></div>
+          </div>
+        </div>`).join('')
+    : '<div style="font-size:.78rem;color:var(--mu2)">No public examples for this problem.</div>';
+
+  /* ── Load starter code ── */
+  applyLangToEditor(ACTIVE_LANG, q?.starterCode || '');
+
+  /* ── Stats bar ── */
+  document.getElementById('total-display').textContent = (q?.testCases || []).length;
+
+  startTimer();
+  show('pg-exam');
+}
+
+/* ══════════════════════════════════════════
+   LANGUAGE SELECTOR
+═══════════════════════════════════════════ */
+function buildLangSelector(q){
+  const sel    = document.getElementById('lang-select');
+  const locked = q?.language;   // exam was built for exactly one language
+
+  sel.innerHTML = '';
+  if(locked && LANGS[locked]){
+    /* Host locked to one language — show it but disable changing */
+    const opt = document.createElement('option');
+    opt.value = locked; opt.textContent = LANGS[locked].icon + ' ' + LANGS[locked].label;
+    sel.appendChild(opt);
+    sel.disabled = true;
+    document.getElementById('lang-selector-wrap').title = 'Language locked by host';
+  } else {
+    /* Host allowed any language — let student pick */
+    Object.entries(LANGS).forEach(([key, L]) => {
+      const opt = document.createElement('option');
+      opt.value = key; opt.textContent = L.icon + ' ' + L.label;
+      if(key === ACTIVE_LANG) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+}
+
+function onLangChange(){
+  const key   = document.getElementById('lang-select').value;
+  const prev  = ACTIVE_LANG;
+  ACTIVE_LANG = key;
+
+  /* Only reset editor if it still has the previous language's default starter */
+  const currentCode = document.getElementById('code-editor').value;
+  const prevStarter = LANGS[prev]?.starter || '';
+  const isSameAsDefault = currentCode.trim() === prevStarter.trim() || currentCode.trim() === '';
+  applyLangToEditor(key, isSameAsDefault ? '' : currentCode);
+  clearConsole();
+  resetStatusBar();
+}
+
+function applyLangToEditor(key, existingCode){
+  const L    = LANGS[key] || LANGS.java;
+  const code = existingCode || (EXAM.questions[0]?.starterCode && LANGS[EXAM.questions[0].language]?.label === L.label
+    ? EXAM.questions[0].starterCode : L.starter);
+
+  document.getElementById('code-editor').value  = code;
+  document.getElementById('file-label-bar').textContent = L.fileExt;
+  document.getElementById('lang-icon-bar').textContent  = L.icon;
+}
+
+/* ══════════════════════════════════════════
+   TIMER
+═══════════════════════════════════════════ */
+function startTimer(){ clearInterval(TIMER_IV); TIMER_IV = setInterval(tickTimer, 1000); tickTimer(); }
+function tickTimer(){
+  const end  = EXAM.startedAt + EXAM.duration * 60000;
+  const left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+  const m    = Math.floor(left / 60).toString().padStart(2,'0');
+  const s    = (left % 60).toString().padStart(2,'0');
+  const el   = document.getElementById('timer-display');
+  el.textContent = m + ':' + s;
+  el.className   = 'timer-num' + (left < 60 ? ' crit' : left < 180 ? ' warn' : '');
+  if(left <= 0){ clearInterval(TIMER_IV); onTimerEnd(); }
+}
+function onTimerEnd(){
+  if(SUBMITTED) return;
+  document.getElementById('timeup-msg').textContent =
+    EXAM.late === 'block'
+      ? 'Time is up. Your code will be auto-submitted now.'
+      : 'Time is up, but late submissions are accepted. You may still submit.';
+  document.getElementById('ov-timeup').classList.add('open');
+}
+function handleTimeUp(){
+  document.getElementById('ov-timeup').classList.remove('open');
+  if(EXAM.late === 'block') doSubmit(true);
+}
+
+/* ══════════════════════════════════════════
+   TAB KEY SUPPORT IN EDITOR
+═══════════════════════════════════════════ */
+document.getElementById('code-editor').addEventListener('keydown', function(e){
+  if(e.key === 'Tab'){
+    e.preventDefault();
+    const start = this.selectionStart, end = this.selectionEnd;
+    this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = start + 4;
+  }
+});
+
+/* ══════════════════════════════════════════
+   OUTPUT NORMALISATION
+   Trims trailing whitespace per line,
+   removes trailing blank lines,
+   normalises \r\n → \n.
+   This prevents false failures due to
+   invisible whitespace differences.
+═══════════════════════════════════════════ */
+function normaliseOutput(raw){
+  return (raw || '')
+    .replace(/\r\n/g, '\n')       // Windows → Unix line endings
+    .replace(/\r/g, '\n')         // old Mac
+    .split('\n')
+    .map(l => l.trimEnd())        // strip trailing spaces per line
+    .join('\n')
+    .trimEnd();                   // strip trailing newlines
+}
+
+/* ══════════════════════════════════════════
+   PISTON EXECUTION
+═══════════════════════════════════════════ */
+const PISTON_URL = 'https://emkc.org/api/v2/piston/execute';
+
+async function pistonRun(lang, version, code, stdin){
+  const body = {
+    language: lang,
+    version,
+    files: [{ content: code }],
+    stdin: stdin || '',
+    compile_timeout: 10000,
+    run_timeout:     5000,
+  };
+  const res = await fetch(PISTON_URL, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(body),
+  });
+  if(!res.ok) throw new Error('Piston API returned ' + res.status);
+  return res.json();
+}
+
+/* ══════════════════════════════════════════
+   RUN CODE (against all test cases)
+═══════════════════════════════════════════ */
+async function runCode(){
+  if(IS_RUNNING) return;
+
+  const code    = document.getElementById('code-editor').value;
+  const consEl  = document.getElementById('console-out');
+  const q       = EXAM.questions[0];
+  const tcs     = q?.testCases || [];
+  const L       = LANGS[ACTIVE_LANG] || LANGS.java;
+
+  if(!code.trim()){ consEl.innerHTML = '<span class="c-fail">Please write some code first.</span>'; return; }
+  if(!tcs.length) { consEl.innerHTML = '<span class="c-warn">No test cases configured for this exam.</span>'; return; }
+
+  IS_RUNNING = true;
+  setStatus('running', 'Running…');
+  document.getElementById('run-btn').classList.add('running');
+  document.getElementById('run-btn').innerHTML = '<span class="spin"></span> Running…';
+
+  let passed = 0;
+  let log    = `<span class="c-info">Executing in ${L.icon} ${L.label} via Piston API…\n\n</span>`;
+  consEl.innerHTML = log;
+
+  for(let i = 0; i < tcs.length; i++){
+    const tc  = tcs[i];
+    const num = i + 1;
+    consEl.innerHTML = log + `<span class="c-info">▶ Test case ${num}/${tcs.length}…</span>`;
+
+    try {
+      const data = await pistonRun(L.pistonLang, L.pistonVer, code, tc.input);
+
+      /* ── COMPILE ERROR ── */
+      const compileOut = data.compile?.stderr || data.compile?.output || '';
+      if(data.compile && data.compile.code !== 0 && data.compile.code !== null){
+        log += `<span class="c-fail">✖ Compile error (stopped at test ${num})</span>\n`;
+        log += `<span style="color:var(--rd);opacity:.8">${escHtml(compileOut)}</span>\n`;
+        break;
+      }
+
+      /* ── RUNTIME ERROR ── */
+      const stderr = (data.run?.stderr || '').trim();
+      if(stderr){
+        log += `<span class="c-fail">Test ${num} [${tc.isPublic?'public':'hidden'}]: ✖ Runtime error</span>\n`;
+        log += `<span style="color:var(--rd);opacity:.8">${escHtml(stderr)}</span>\n\n`;
+        continue;
+      }
+
+      /* ── COMPARE OUTPUT ── */
+      const rawOut = data.run?.stdout ?? '';
+      const actual = normaliseOutput(rawOut);
+      const expect = normaliseOutput(tc.output);
+
+      if(actual === expect){
+        passed++;
+        log += `<span class="c-pass">Test ${num} [${tc.isPublic?'public':'hidden'}]: ✔ Passed</span>\n`;
+      } else {
+        log += `<span class="c-fail">Test ${num} [${tc.isPublic?'public':'hidden'}]: ✖ Wrong answer</span>\n`;
+        if(tc.isPublic){
+          log += `  Expected : <span class="c-pass">${escHtml(expect||'(empty)')}</span>\n`;
+          log += `  Got      : <span class="c-fail">${escHtml(actual||'(empty)')}</span>\n`;
+        } else {
+          log += `  (Hidden test — expected output not shown)\n`;
+        }
+        log += '\n';
+      }
+
+    } catch(err){
+      log += `<span class="c-fail">Test ${num}: ✖ API error — ${escHtml(err.message)}</span>\n`;
+      log += `<span class="c-warn">  Check your internet connection or try again in a moment.\n\n</span>`;
+    }
+  }
+
+  /* ── SUMMARY ── */
+  const marks   = q?.points || EXAM.marks || 100;
+  const score   = tcs.length ? Math.round((passed / tcs.length) * marks) : 0;
+  const allPass = passed === tcs.length;
+
+  log += `\n<span class="c-bold ${allPass?'c-pass':passed>0?'c-warn':'c-fail'}">` +
+    `━━ ${passed}/${tcs.length} passed · Score: ${score}/${marks} ━━</span>`;
+  consEl.innerHTML = log;
+
+  /* ── UPDATE STATUS BAR ── */
+  LAST_EVAL = { passed, total:tcs.length, correct:allPass, score, code };
+  document.getElementById('score-display').textContent  = score + '/' + marks;
+  document.getElementById('passed-display').textContent = passed;
+  document.getElementById('total-display').textContent  = tcs.length;
+  document.getElementById('passed-display').style.color = allPass ? 'var(--gr)' : passed > 0 ? 'var(--am)' : 'var(--rd)';
+  setStatus('ready', allPass ? 'All tests passed!' : `${passed}/${tcs.length} passed`);
+
+  IS_RUNNING = false;
+  document.getElementById('run-btn').classList.remove('running');
+  document.getElementById('run-btn').innerHTML = '▶ Run';
+}
+
+/* ══════════════════════════════════════════
+   SUBMIT (Steps 4 + 6)
+═══════════════════════════════════════════ */
+function openConfirm(){
+  const msg = LAST_EVAL.total > 0
+    ? `Last run: ${LAST_EVAL.passed}/${LAST_EVAL.total} passed · Score ${LAST_EVAL.score}. Submit this code?`
+    : `You haven't run your code yet. Submit without running?`;
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('ov-confirm').classList.add('open');
+}
+function closeConfirm(){ document.getElementById('ov-confirm').classList.remove('open'); }
+
+async function doSubmit(auto = false){
+  if(SUBMITTED) return;
+  SUBMITTED = true;
+  clearInterval(TIMER_IV);
+  closeConfirm();
+
+  document.getElementById('console-out').innerHTML = '<span class="c-pass">Submitting…</span>';
+
+  /* If student never ran: run silently to get a score */
+  const code = document.getElementById('code-editor').value;
+  if(!LAST_EVAL.code && !auto){
+    await runCode();
+  }
+  if(!LAST_EVAL.code) LAST_EVAL.code = code;
+
+  /* Capture screenshot */
+  let screenshot = '';
+  try {
+    const canvas = await html2canvas(document.getElementById('code-editor'), { scale:1, backgroundColor:'#08090d' });
+    screenshot = canvas.toDataURL('image/jpeg', 0.55);
+  } catch(e){ console.warn('Screenshot failed', e); }
+
+  const codeAnsObj = {
+    isCodingAns: true,
+    userAnswer:  LAST_EVAL.code,
+    correct:     LAST_EVAL.correct,
+    score:       LAST_EVAL.score,
+    language:    ACTIVE_LANG,
+    langLabel:   LANGS[ACTIVE_LANG]?.label || ACTIVE_LANG,
+    screenshot,
+  };
+
+  const now    = Date.now();
+  const isLate = now > (EXAM.startedAt + EXAM.duration * 60000);
+
+  const sub = QH.submitExam({
+    examId: EXAM.id, student: STUDENT,
+    answers: [codeAnsObj], isLate, startedAt: START_TS,
+  });
+
+  localStorage.removeItem('qh_start_' + EXAM.id + '_' + STUDENT.id);
+  showResultsPage(sub);
+}
+
+/* ══════════════════════════════════════════
+   RESULT PAGE
+═══════════════════════════════════════════ */
+function showResultsPage(sub){
+  const q      = EXAM.questions[0];
+  const marks  = q?.points || EXAM.marks || 100;
+  const a      = sub?.answers?.[0];
+  const score  = a?.score ?? 0;
+  const pct    = marks ? Math.round(score / marks * 100) : 0;
+  const lang   = a?.langLabel || LANGS[q?.language]?.label || '';
+
+  document.getElementById('res-emoji').textContent = pct >= 80 ? '🏆' : pct >= 50 ? '🎯' : '📬';
+  document.getElementById('res-title').textContent = pct >= 80 ? 'Excellent work!' : pct >= 50 ? 'Good effort!' : 'Submitted!';
+  document.getElementById('res-sub').textContent   =
+    `${EXAM.title} · ${lang}${sub?.isLate ? ' · ⏰ Late submission' : ' · ✓ On time'}`;
+
+  const badgeCls = pct >= 80 ? 'sb-great' : pct >= 40 ? 'sb-ok' : 'sb-fail';
+  document.getElementById('res-score-wrap').innerHTML = a?.correct !== null
+    ? `<div class="score-badge ${badgeCls}">${score} / ${marks} pts &nbsp;·&nbsp; ${pct}%</div>`
+    : '<div style="font-size:.8rem;color:var(--mu2)">Score pending grading.</div>';
+
+  show('pg-results');
+}
+
+/* ══════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════ */
+function clearConsole(){
+  document.getElementById('console-out').innerHTML = '<span class="c-info">Console cleared.</span>';
+}
+function resetStatusBar(){
+  setStatus('ready', 'Ready');
+  document.getElementById('score-display').textContent  = '—';
+  document.getElementById('passed-display').textContent = '0';
+  document.getElementById('passed-display').style.color = 'var(--gr)';
+  LAST_EVAL = { passed:0, total:0, correct:false, score:0, code:'' };
+}
+function setStatus(type, text){
+  const dot = document.getElementById('status-dot');
+  dot.className = 'sb-dot ' + type;
+  document.getElementById('status-text').textContent = text;
+}
+function escHtml(str){
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+/* Close overlays on backdrop */
+['ov-confirm','ov-timeup'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => {
+    if(e.target.id === id) document.getElementById(id).classList.remove('open');
+  });
+});
+
+/* Enter key on login */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && document.getElementById('pg-login').classList.contains('act')) doStudentLogin();
+});
+</script>
+</body>
+</html>

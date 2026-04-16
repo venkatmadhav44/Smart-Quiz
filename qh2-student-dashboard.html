@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizHost — Student Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--s1:#13141f;--s2:#1a1b2e;--s3:#21223a;--ac:#4f6ef7;--ach:#6b85ff;--gr:#22d3a0;--rd:#f45b69;--am:#f7b731;--tx:#eeeef5;--mu:#6b6d85;--mu2:#9596ae;--b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--gw:rgba(79,110,247,0.28);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;font-size:14px;}
+
+/* SIDEBAR */
+.sb{width:220px;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:50;}
+.sb-brand{padding:1.3rem 1.2rem;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:.55rem;}
+.bm{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--rd),var(--am));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#fff;flex-shrink:0;}
+.bt{font-size:1rem;font-weight:700;letter-spacing:-.025em;}.bt span{color:var(--ac);}
+.sb-nav{flex:1;padding:.7rem 0;overflow-y:auto;}
+.nav-sec{font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);padding:.55rem 1.2rem .25rem;}
+.nl{display:flex;align-items:center;gap:.65rem;padding:.55rem 1.2rem;color:var(--mu2);font-size:.83rem;font-weight:500;cursor:pointer;transition:all .14s;border-left:2px solid transparent;}
+.nl:hover{color:var(--tx);background:rgba(255,255,255,.025);}
+.nl.act{color:var(--ac);border-left-color:var(--ac);background:rgba(79,110,247,.07);}
+.ni{font-size:.95rem;width:17px;text-align:center;}
+.sb-foot{padding:.9rem 1.2rem;border-top:1px solid var(--b1);}
+.uc{display:flex;align-items:center;gap:.55rem;padding:.45rem;border-radius:8px;background:var(--s2);}
+.ua{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--rd),var(--am));display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0;color:#fff;}
+.un{font-size:.78rem;font-weight:600;}.ur{font-size:.65rem;color:var(--mu);}
+
+/* MAIN */
+.main{flex:1;margin-left:220px;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--s1);border-bottom:1px solid var(--b1);padding:.85rem 1.8rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;gap:.8rem;}
+.pg-title{font-size:.95rem;font-weight:600;flex-shrink:0;}
+.exam-link-bar{display:flex;gap:.4rem;flex:1;max-width:480px;}
+.eli{flex:1;padding:.45rem .85rem;border-radius:7px;border:1px solid var(--b2);background:var(--s2);color:var(--tx);font-family:'Space Grotesk',sans-serif;font-size:.8rem;outline:none;}
+.eli:focus{border-color:var(--ac);}
+.eli::placeholder{color:var(--mu);}
+.content{flex:1;padding:1.8rem;overflow-y:auto;}
+.page{display:none;}.page.act{display:block;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.45rem .9rem;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .14s;border:none;text-decoration:none;}
+.bp{background:var(--ac);color:#fff;}.bp:hover{background:var(--ach);}
+.bg{background:transparent;color:var(--mu2);border:1px solid var(--b1);}.bg:hover{color:var(--tx);border-color:var(--b2);}
+.bsm{padding:.28rem .65rem;font-size:.73rem;}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:1.4rem;}
+.ctitle{font-size:.87rem;font-weight:600;margin-bottom:1.1rem;}
+
+/* STAT GRID */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.85rem;margin-bottom:1.8rem;}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:1.1rem;}
+.sv{font-family:'Instrument Serif',serif;font-size:2rem;line-height:1;}
+.sl{font-size:.72rem;color:var(--mu2);margin-top:.22rem;}
+
+/* STATUS PILLS */
+.sp{display:inline-flex;align-items:center;gap:.28rem;font-size:.69rem;font-weight:600;padding:.18rem .55rem;border-radius:100px;}
+.sp-live{background:rgba(34,211,160,.1);color:var(--gr);}
+.sp-closed{background:rgba(244,91,105,.1);color:var(--rd);}
+.sp-done{background:rgba(79,110,247,.1);color:var(--ac);}
+.sp-pend{background:rgba(247,183,49,.08);color:var(--am);}
+.spdot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+
+/* EXAM GRID */
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;}
+.ecard{background:var(--s1);border:1px solid var(--b1);border-radius:13px;padding:1.2rem;transition:border-color .14s;}
+.ecard:hover{border-color:var(--b2);}
+.et{font-size:.9rem;font-weight:600;margin-bottom:.2rem;}
+.em{font-size:.72rem;color:var(--mu2);margin-bottom:.8rem;}
+.echips{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.9rem;}
+.chip{font-size:.68rem;font-weight:500;padding:.15rem .5rem;border-radius:100px;background:var(--s2);color:var(--mu2);}
+.ebot{display:flex;align-items:center;justify-content:space-between;}
+
+/* HISTORY LIST */
+.hlist{display:flex;flex-direction:column;gap:.65rem;}
+.hitem{background:var(--s2);border:1px solid var(--b1);border-radius:11px;padding:1rem 1.2rem;display:flex;align-items:center;gap:.9rem;}
+.hinfo{flex:1;min-width:0;}
+.ht{font-size:.88rem;font-weight:600;margin-bottom:.18rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hm{font-size:.72rem;color:var(--mu2);}
+.hscore{font-family:'Instrument Serif',serif;font-size:1.5rem;font-weight:700;flex-shrink:0;}
+
+/* RESULT DETAIL */
+.rbar-wrap{margin-top:.35rem;margin-bottom:.5rem;}
+.rbar{height:6px;background:var(--s3);border-radius:3px;overflow:hidden;}
+.rfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ac),var(--gr));}
+.rev-item{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:.82rem;margin-bottom:.5rem;}
+.rev-q{font-size:.83rem;font-weight:500;margin-bottom:.3rem;}
+.rev-row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:.74rem;color:var(--mu2);}
+.pill{padding:.1rem .48rem;border-radius:100px;font-size:.67rem;font-weight:600;}
+.p-ok{background:rgba(34,211,160,.12);color:var(--gr);}
+.p-no{background:rgba(244,91,105,.12);color:var(--rd);}
+.p-pend{background:rgba(247,183,49,.1);color:var(--am);}
+
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--mu2);}
+.empty-icon{font-size:2.2rem;margin-bottom:.65rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.3rem;right:1.3rem;z-index:500;background:var(--s1);border:1px solid var(--b2);border-radius:10px;padding:.72rem 1.05rem;font-size:.82rem;font-weight:500;opacity:0;transform:translateY(7px);transition:all .22s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{border-color:rgba(34,211,160,.4);color:var(--gr);}
+.toast.err{border-color:rgba(244,91,105,.4);color:var(--rd);}
+</style>
+</head>
+<body>
+
+<div class="sb">
+  <div class="sb-brand">
+    <div class="bm">S</div>
+    <div class="bt">Quiz<span>Host</span></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-sec">Student — flow</div>
+    <div class="nl act" onclick="nav('dashboard',this)"><span class="ni">🏠</span>Dashboard</div>
+    <div class="nl" onclick="nav('exams',this)"><span class="ni">📝</span>Step 1 — Available exams</div>
+    <div class="nl" onclick="nav('history',this)"><span class="ni">📖</span>My history</div>
+    <div class="nl" onclick="nav('results',this)"><span class="ni">📊</span>Step 5 — My results</div>
+  </nav>
+  <div class="sb-foot">
+    <div class="uc">
+      <div class="ua" id="uAv">S</div>
+      <div><div class="un" id="uName">Student</div><div class="ur">Student</div></div>
+    </div>
+    <button class="btn bg" style="width:100%;justify-content:center;margin-top:.55rem;font-size:.75rem" onclick="logout()">Sign out</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="pg-title" id="pgTitle">Dashboard</div>
+    <!-- Step 1: paste exam link -->
+    <div class="exam-link-bar">
+      <input class="eli" id="exam-link-input" placeholder="Paste exam link here to jump directly to exam…">
+      <button class="btn bp bsm" onclick="goToExam()">Go →</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page act" id="p-dashboard">
+      <div class="sg">
+        <div class="sc"><div class="sv" style="color:var(--ac)" id="s-taken">0</div><div class="sl">Exams taken</div></div>
+        <div class="sc"><div class="sv" style="color:var(--gr)" id="s-graded">0</div><div class="sl">Graded</div></div>
+        <div class="sc"><div class="sv" style="color:var(--am)" id="s-pend">0</div><div class="sl">Pending</div></div>
+        <div class="sc"><div class="sv" style="color:var(--tx)" id="s-avg">—</div><div class="sl">Avg score</div></div>
+      </div>
+      <div class="card"><div class="ctitle">Recent activity</div><div id="d-recent"></div></div>
+    </div>
+
+    <!-- STEP 1: AVAILABLE EXAMS -->
+    <div class="page" id="p-exams">
+      <p style="font-size:.8rem;color:var(--mu2);margin-bottom:1.1rem">All live exams. Paste an exam link in the top bar to jump directly to a specific exam.</p>
+      <div class="egrid" id="exam-grid"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="p-history">
+      <div class="hlist" id="hist-list"></div>
+    </div>
+
+    <!-- STEP 5: RESULTS -->
+    <div class="page" id="p-results">
+      <div id="results-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="qh-core.js"></script>
+<script>
+/* ── AUTH GUARD ── */
+const ME=QH.session();
+if(!ME||ME.role!=='student'){ window.location.href='qh2-index.html'; }
+document.getElementById('uName').textContent=ME.firstName+' '+ME.lastName;
+document.getElementById('uAv').textContent=(ME.firstName[0]+ME.lastName[0]).toUpperCase();
+
+const PAGE_TITLES={dashboard:'Dashboard',exams:'Available exams (Step 1)',history:'My history',results:'My results (Step 5)'};
+
+function nav(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.nl').forEach(l=>l.classList.remove('act'));
+  document.getElementById('p-'+name).classList.add('act');
+  if(el) el.classList.add('act');
+  document.getElementById('pgTitle').textContent=PAGE_TITLES[name]||name;
+  if(name==='dashboard') loadDash();
+  if(name==='exams')     loadExams();
+  if(name==='history')   loadHistory();
+  if(name==='results')   loadAllResults();
+}
+
+/* ── DASHBOARD ── */
+function loadDash(){
+  const my=QH.mySubs(ME.id);
+  const graded=my.filter(s=>s.graded);
+  const pend=my.filter(s=>!s.graded);
+  let avg='—';
+  if(graded.length){
+    const total=graded.reduce((a,s)=>{
+      const exam=QH.getExam(s.examId);
+      const max=exam?exam.questions.reduce((x,q)=>x+q.points,0):1;
+      return a+((s.score||0)/max*100);
+    },0);
+    avg=Math.round(total/graded.length)+'%';
+  }
+  document.getElementById('s-taken').textContent=my.length;
+  document.getElementById('s-graded').textContent=graded.length;
+  document.getElementById('s-pend').textContent=pend.length;
+  document.getElementById('s-avg').textContent=avg;
+  const el=document.getElementById('d-recent');
+  if(!my.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📝</div>You haven\'t taken any exams yet.</div>'; return; }
+  el.innerHTML=buildHistList(my.slice(-6).reverse());
+}
+
+/* ── STEP 1: AVAILABLE EXAMS ── */
+function loadExams(){
+  const el=document.getElementById('exam-grid');
+  const now=Date.now();
+  const allExams=QH.exams().filter(e=>{
+    const expired=QH.isExpired(e);
+    return !expired||(expired&&e.late==='accept');
+  });
+  if(!allExams.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>No live exams right now.</div>'; return; }
+  const my=QH.mySubs(ME.id);
+  el.innerHTML=allExams.map(e=>{
+    const sub=my.find(s=>s.examId===e.id);
+    const live=!QH.isExpired(e);
+    const max=e.questions.reduce((a,q)=>a+q.points,0);
+    if(sub){
+      const pct=sub.graded&&max?Math.round((sub.score||0)/max*100):null;
+      return`<div class="ecard">
+        <div class="et">${e.title}</div>
+        <div class="em">${e.subject||'No subject'} · ${e.hostName}</div>
+        <div class="echips"><span class="chip">📝 ${e.questions.length}Q</span><span class="chip">⏱ ${e.duration}min</span><span class="chip">🏆 ${max}pts</span></div>
+        <span class="sp sp-done"><span class="spdot"></span>${sub.graded?'Graded — '+pct+'%':'Submitted · Pending result'}</span>
+      </div>`;
+    }
+    return`<div class="ecard">
+      <div class="et">${e.title}</div>
+      <div class="em">${e.subject||'No subject'} · by ${e.hostName}</div>
+      <div class="echips">
+        <span class="chip">📝 ${e.questions.length}Q</span>
+        <span class="chip">⏱ ${e.duration}min</span>
+        <span class="chip">🏆 ${max}pts</span>
+        ${!live?'<span class="chip" style="color:var(--am)">⏰ Late</span>':''}
+      </div>
+      <div class="ebot">
+        <span class="sp ${live?'sp-live':'sp-closed'}"><span class="spdot"></span>${live?'Live':'Closed'}</span>
+        <a href="${QH.examLink(e.id)}" class="btn bp bsm">Take exam →</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── HISTORY ── */
+function loadHistory(){
+  const el=document.getElementById('hist-list');
+  const my=QH.mySubs(ME.id).slice().reverse();
+  el.innerHTML=my.length?buildHistList(my):'<div class="empty"><div class="empty-icon">📖</div>No history yet.</div>';
+}
+
+function buildHistList(subs){
+  return`<div class="hlist">${subs.map(s=>{
+    const exam=QH.getExam(s.examId);
+    const max=exam?exam.questions.reduce((a,q)=>a+q.points,0):1;
+    const pct=s.graded&&max?Math.round((s.score||0)/max*100):null;
+    return`<div class="hitem">
+      <div class="hinfo">
+        <div class="ht">${exam?.title||'Unknown exam'}</div>
+        <div class="hm">${exam?.subject||''} · ${new Date(s.submittedAt).toLocaleDateString()} · ${s.isLate?'⏰ Late':'✓ On time'}</div>
+      </div>
+      ${s.graded
+        ?`<div class="hscore" style="color:${pct>=70?'var(--gr)':pct>=40?'var(--am)':'var(--rd)'}">${pct}%</div>`
+        :`<span class="sp sp-pend"><span class="spdot"></span>Pending</span>`}
+      <button class="btn bg bsm" onclick="nav('results',document.querySelectorAll('.nl')[3])">Details</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ── STEP 5: ALL RESULTS ── */
+function loadAllResults(){
+  const el=document.getElementById('results-container');
+  const my=QH.mySubs(ME.id).slice().reverse();
+  if(!my.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📊</div>No results yet.</div>'; return; }
+  el.innerHTML=my.map(s=>{
+    const exam=QH.getExam(s.examId);
+    const max=exam?exam.questions.reduce((a,q)=>a+q.points,0):1;
+    const pct=s.graded&&max?Math.round((s.score||0)/max*100):null;
+    const revHTML=exam?s.answers.map((a,i)=>{
+      const q=exam.questions[i];
+      let ua = a.userAnswer;
+      if(ua && typeof ua === 'object' && ua.isCodingAns) ua = '[Java Code Submitted]';
+      return`<div class="rev-item">
+        <div class="rev-q">Q${i+1}. ${q.text}</div>
+        <div class="rev-row">
+          <span>Your answer: <strong>${ua??'—'}</strong></span>
+          <span class="pill ${a.correct===true?'p-ok':a.correct===false?'p-no':'p-pend'}">${a.correct===true?'✓ Correct':a.correct===false?'✗ Wrong':'Pending'}</span>
+          <span style="color:var(--ac)">${a.points}/${q.points}pts</span>
+        </div>
+      </div>`;}).join(''):'';
+    return`<div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${s.graded?.7:.3}rem">
+        <div>
+          <div style="font-weight:600;font-size:.9rem">${exam?.title||'Unknown exam'}</div>
+          <div style="font-size:.72rem;color:var(--mu2)">${exam?.subject||''} · ${new Date(s.submittedAt).toLocaleString()} · ${s.isLate?'⏰ Late':'✓ On time'}</div>
+        </div>
+        ${s.graded
+          ?`<div style="font-family:'Instrument Serif',serif;font-size:1.9rem;color:${pct>=70?'var(--gr)':pct>=40?'var(--am)':'var(--rd)'}">${pct}%</div>`
+          :`<span class="sp sp-pend"><span class="spdot"></span>Awaiting grading</span>`}
+      </div>
+      ${s.graded?`
+        <div class="rbar-wrap"><div class="rbar"><div class="rfill" style="width:${pct}%"></div></div></div>
+        <div style="font-size:.73rem;color:var(--mu2);margin-bottom:.9rem">${s.score}/${max}pts · ${s.answers.filter(a=>a.correct===true).length} correct · ${s.answers.filter(a=>a.correct===false).length} wrong · ${s.timeTaken}s taken</div>
+        ${revHTML}
+      `:`<div style="font-size:.8rem;color:var(--am);padding:.6rem;background:rgba(247,183,49,.05);border-radius:8px">Your teacher will add the answer key. Score will be emailed to <strong>${s.email}</strong> once graded.</div>`}
+    </div>`;
+  }).join('');
+}
+
+/* ── STEP 1: GO TO EXAM VIA LINK ── */
+function goToExam(){
+  const val=document.getElementById('exam-link-input').value.trim();
+  if(!val) return;
+  if(val.includes('qh2-exam.html#') || val.includes('qh2-coding-exam.html#')){ window.location.href=val; return; }
+  if(val.includes('#')){ const id=val.split('#').pop(); window.location.href=QH.examLink(id); return; }
+  /* treat as exam ID */
+  const exam=QH.exams().find(e=>e.id===val);
+  if(exam){ window.location.href=QH.examLink(exam.id); }
+  else{ toast('Exam not found. Check the link.','err'); }
+}
+
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show '+type;
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),3000);
+}
+function logout(){ QH.clearSession(); window.location.href='qh2-index.html'; }
+
+/* Enter key on exam link input */
+document.getElementById('exam-link-input').addEventListener('keydown',e=>{ if(e.key==='Enter') goToExam(); });
+
+loadDash();
+</script>
+</body>
+</html>

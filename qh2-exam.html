@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizHost — Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--s1:#13141f;--s2:#1a1b2e;--s3:#21223a;--ac:#4f6ef7;--ach:#6b85ff;--gr:#22d3a0;--rd:#f45b69;--am:#f7b731;--tx:#eeeef5;--mu:#6b6d85;--mu2:#9596ae;--b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--gw:rgba(79,110,247,0.28);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(79,110,247,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(79,110,247,0.025) 1px,transparent 1px);background-size:52px 52px;}
+
+.pg{display:none;position:relative;z-index:1;}.pg.act{display:block;}
+
+/* ─ BTN ─ */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.55rem 1.15rem;border-radius:9px;font-family:'Space Grotesk',sans-serif;font-size:.875rem;font-weight:500;cursor:pointer;transition:all .15s;border:none;text-decoration:none;}
+.bp{background:var(--ac);color:#fff;width:100%;justify-content:center;padding:.82rem;font-size:.95rem;}
+.bp:hover{background:var(--ach);box-shadow:0 0 20px var(--gw);}
+.bg{background:transparent;color:var(--mu2);border:1px solid var(--b1);}.bg:hover{color:var(--tx);border-color:var(--b2);}
+
+/* ─ FORM ─ */
+.field{margin-bottom:.95rem;}
+.field label{display:block;font-size:.74rem;font-weight:500;color:var(--mu2);margin-bottom:.28rem;}
+.field input:not([type="radio"]):not([type="checkbox"]){width:100%;padding:.7rem 1rem;border-radius:9px;border:1px solid var(--b2);background:var(--s2);color:var(--tx);font-family:'Space Grotesk',sans-serif;font-size:.9rem;outline:none;transition:border-color .15s;}
+.field input:not([type="radio"]):not([type="checkbox"]):focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(79,110,247,.1);}
+.field input::placeholder{color:var(--mu);}
+.alert{padding:.65rem 1rem;border-radius:8px;font-size:.82rem;margin-bottom:.9rem;display:none;}
+.alert-err{background:rgba(244,91,105,.1);border:1px solid rgba(244,91,105,.25);color:#f87882;}
+.alert-warn{background:rgba(247,183,49,.07);border:1px solid rgba(247,183,49,.22);color:var(--am);}
+.alert-ok{background:rgba(34,211,160,.08);border:1px solid rgba(34,211,160,.22);color:var(--gr);}
+
+/* ─ LOADING ─ */
+#pg-loading{min-height:100vh;align-items:center;justify-content:center;}
+#pg-loading.act{display:flex;}
+.spinner{width:36px;height:36px;border:3px solid var(--b2);border-top-color:var(--ac);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─ CLOSED / ERROR ─ */
+.center-card-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.center-card{background:var(--s1);border:1px solid var(--b2);border-radius:20px;padding:3rem 2.5rem;text-align:center;max-width:420px;width:100%;}
+.center-icon{font-size:3rem;margin-bottom:1rem;}
+.center-title{font-family:'Instrument Serif',serif;font-size:1.9rem;margin-bottom:.5rem;}
+.center-desc{font-size:.85rem;color:var(--mu2);line-height:1.65;margin-bottom:1.5rem;}
+
+/* ─ STUDENT LOGIN (Step 1+2) ─ */
+.reg-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.reg-card{background:var(--s1);border:1px solid var(--b2);border-radius:20px;padding:2.5rem;width:100%;max-width:440px;}
+.exam-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(79,110,247,.1);border:1px solid rgba(79,110,247,.2);border-radius:100px;padding:.25rem .8rem;font-size:.75rem;color:var(--ac);font-weight:500;margin-bottom:.9rem;}
+.exam-title{font-family:'Instrument Serif',serif;font-size:1.9rem;line-height:1.1;margin-bottom:.6rem;}
+.exam-chips{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.chip{display:flex;align-items:center;gap:.3rem;font-size:.76rem;color:var(--mu2);}
+
+/* ─ EXAM SCREEN (Step 3) ─ */
+.exam-wrap{max-width:740px;margin:0 auto;padding:1.4rem 1rem 5rem;}
+.etopbar{background:var(--s1);border:1px solid var(--b1);border-radius:13px;padding:.95rem 1.2rem;margin-bottom:1.3rem;display:flex;align-items:center;gap:.9rem;}
+.etitle-sm{font-weight:600;font-size:.92rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.timer-wrap{display:flex;align-items:center;gap:.45rem;flex-shrink:0;}
+.timer-lbl{font-size:.68rem;color:var(--mu2);}
+.timer-num{font-family:'Instrument Serif',serif;font-size:1.55rem;font-weight:700;min-width:60px;text-align:right;transition:color .3s;}
+.timer-num.warn{color:var(--am);}
+.timer-num.crit{color:var(--rd);}
+
+.prog-row{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;font-size:.75rem;color:var(--mu2);}
+.pbar{flex:1;height:3px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.pfill{height:100%;background:linear-gradient(90deg,var(--ac),var(--ach));border-radius:2px;transition:width .4s;}
+
+/* NAV DOTS */
+.qdots{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1.1rem;}
+.qdot{width:27px;height:27px;border-radius:50%;border:1.5px solid var(--b2);background:var(--s2);cursor:pointer;font-size:.68rem;font-weight:600;display:flex;align-items:center;justify-content:center;color:var(--mu2);transition:all .14s;}
+.qdot:hover{border-color:var(--ac);color:var(--ac);}
+.qdot.answered{background:rgba(79,110,247,.14);border-color:var(--ac);color:var(--ac);}
+.qdot.current{background:var(--ac);border-color:var(--ac);color:#fff;}
+
+/* QUESTION CARD */
+.qcard{background:var(--s1);border:1px solid var(--b1);border-radius:16px;padding:1.7rem;margin-bottom:.9rem;animation:slideIn .18s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.qnum{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ac);margin-bottom:.6rem;}
+.qtext{font-size:1.08rem;font-weight:600;line-height:1.45;margin-bottom:1.3rem;}
+.qpts{display:inline-flex;align-items:center;font-size:.69rem;font-weight:500;padding:.12rem .45rem;border-radius:100px;background:rgba(79,110,247,.1);color:var(--ac);margin-left:.4rem;}
+
+/* ANSWER WIDGETS */
+.mcq-list{display:flex;flex-direction:column;gap:.55rem;}
+.choice{display:flex;align-items:center;gap:.75rem;padding:.85rem 1.05rem;border-radius:10px;border:2px solid var(--b1);background:var(--s2);cursor:pointer;transition:all .14s;font-size:.88rem;}
+.choice:hover:not(.done){border-color:rgba(79,110,247,.4);background:rgba(79,110,247,.04);}
+.choice.sel{border-color:var(--ac);background:rgba(79,110,247,.08);color:var(--ac);}
+.choice.correct{border-color:var(--gr);background:rgba(34,211,160,.08);}
+.choice.wrong{border-color:var(--rd);background:rgba(244,91,105,.08);}
+.choice.show-correct{border-color:var(--gr);background:rgba(34,211,160,.05);}
+.cletter{width:25px;height:25px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;}
+.tf-row{display:flex;gap:.7rem;}
+.tfbtn{flex:1;padding:1.1rem;border-radius:11px;border:2px solid var(--b1);background:var(--s2);cursor:pointer;text-align:center;font-size:.95rem;font-weight:600;transition:all .14s;}
+.tfbtn:hover:not(.done){border-color:rgba(79,110,247,.4);}
+.tfbtn.sel{border-color:var(--ac);background:rgba(79,110,247,.08);}
+.tfbtn.correct{border-color:var(--gr);background:rgba(34,211,160,.08);}
+.tfbtn.wrong{border-color:var(--rd);background:rgba(244,91,105,.08);}
+.txtans{width:100%;padding:.78rem 1rem;border-radius:10px;border:2px solid var(--b2);background:var(--s2);color:var(--tx);font-family:'Space Grotesk',sans-serif;font-size:.93rem;outline:none;transition:border-color .15s;}
+.txtans:focus{border-color:var(--ac);}
+textarea.txtans{resize:vertical;min-height:100px;}
+
+.feedback{margin-top:.9rem;padding:.75rem 1rem;border-radius:9px;font-size:.83rem;font-weight:500;display:none;}
+.fb-ok{background:rgba(34,211,160,.07);border:1px solid rgba(34,211,160,.22);color:var(--gr);}
+.fb-no{background:rgba(244,91,105,.07);border:1px solid rgba(244,91,105,.22);color:var(--rd);}
+.fb-info{background:rgba(247,183,49,.06);border:1px solid rgba(247,183,49,.2);color:var(--am);}
+.fb-long{background:rgba(79,110,247,.07);border:1px solid rgba(79,110,247,.2);color:var(--ac);}
+
+.qfooter{display:flex;justify-content:flex-end;margin-top:1.1rem;gap:.6rem;}
+
+/* SUBMIT BAR (Step 4) */
+.submit-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(8,9,13,.92);backdrop-filter:blur(18px);border-top:1px solid var(--b1);padding:.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;z-index:30;}
+.sub-info{font-size:.8rem;color:var(--mu2);}
+.sub-btn{background:var(--ac);color:#fff;padding:.62rem 1.4rem;border-radius:9px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;border:none;cursor:pointer;transition:all .15s;}
+.sub-btn:hover{background:var(--ach);box-shadow:0 0 18px var(--gw);}
+
+/* RESULTS (Step 5) */
+.res-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.res-card{background:var(--s1);border:1px solid var(--b2);border-radius:20px;padding:2.5rem;width:100%;max-width:600px;}
+.res-hero{text-align:center;margin-bottom:1.8rem;}
+.res-emoji{font-size:3.2rem;margin-bottom:.7rem;}
+.res-title{font-family:'Instrument Serif',serif;font-size:2.1rem;margin-bottom:.3rem;}
+.res-sub{font-size:.84rem;color:var(--mu2);}
+.ring-wrap{width:136px;height:136px;margin:1.4rem auto;position:relative;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-num{font-family:'Instrument Serif',serif;font-size:2.2rem;line-height:1;}
+.ring-lbl{font-size:.68rem;color:var(--mu2);margin-top:.1rem;}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.4rem;}
+.sm{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:.85rem;text-align:center;}
+.smv{font-family:'Instrument Serif',serif;font-size:1.55rem;line-height:1;}
+.sml{font-size:.68rem;color:var(--mu2);margin-top:.18rem;}
+.rev-item{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:.85rem;margin-bottom:.55rem;}
+.rev-q{font-size:.83rem;font-weight:500;margin-bottom:.32rem;}
+.rev-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;font-size:.75rem;color:var(--mu2);}
+.pill{padding:.12rem .5rem;border-radius:100px;font-size:.68rem;font-weight:600;}
+.p-ok{background:rgba(34,211,160,.12);color:var(--gr);}
+.p-no{background:rgba(244,91,105,.12);color:var(--rd);}
+.p-pend{background:rgba(247,183,49,.1);color:var(--am);}
+
+/* OVERLAY */
+.ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:1rem;}
+.ov.open{display:flex;}
+.ocard{background:var(--s1);border:1px solid var(--b2);border-radius:18px;padding:2rem;max-width:380px;width:100%;text-align:center;}
+.ocard h2{font-family:'Instrument Serif',serif;font-size:1.55rem;margin-bottom:.45rem;}
+.ocard p{font-size:.83rem;color:var(--mu2);margin-bottom:1.4rem;line-height:1.6;}
+.ocard-btns{display:flex;gap:.55rem;justify-content:center;}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="pg act" id="pg-loading"><div class="spinner"></div></div>
+
+<!-- NOT FOUND -->
+<div class="pg" id="pg-notfound">
+  <div class="center-card-wrap"><div class="center-card">
+    <div class="center-icon">🔍</div>
+    <div class="center-title">Exam not found</div>
+    <div class="center-desc">The exam link is invalid or has been removed. Check the link and try again.</div>
+    <a href="qh2-index.html" style="color:var(--ac);font-size:.85rem">← Back to QuizHost</a>
+  </div></div>
+</div>
+
+<!-- CLOSED -->
+<div class="pg" id="pg-closed">
+  <div class="center-card-wrap"><div class="center-card">
+    <div class="center-icon">🔒</div>
+    <div class="center-title">Exam closed</div>
+    <div class="center-desc" id="closed-msg">This exam has ended and is no longer accepting submissions.</div>
+    <a href="qh2-student-dashboard.html" style="color:var(--ac);font-size:.85rem">← My dashboard</a>
+  </div></div>
+</div>
+
+<!-- ALREADY SUBMITTED -->
+<div class="pg" id="pg-already">
+  <div class="center-card-wrap"><div class="center-card">
+    <div class="center-icon">✅</div>
+    <div class="center-title">Already submitted</div>
+    <div class="center-desc">You have already submitted this exam. Your result is in your dashboard.</div>
+    <a href="qh2-student-dashboard.html" style="color:var(--ac);font-size:.85rem">View my results →</a>
+  </div></div>
+</div>
+
+<!-- STEP 1+2: STUDENT LOGIN -->
+<div class="pg" id="pg-login">
+  <div class="reg-wrap"><div class="reg-card">
+    <div class="exam-badge">📝 Exam</div>
+    <div class="exam-title" id="reg-title">Loading…</div>
+    <div class="exam-chips" id="reg-chips"></div>
+    <div class="alert alert-warn" id="reg-warn"></div>
+    <div class="alert alert-err" id="reg-err"></div>
+    <p style="font-size:.82rem;color:var(--mu2);margin-bottom:1.1rem">Sign in to your student account to take this exam.</p>
+    <div class="field"><label>Email address</label><input type="email" id="li-email" placeholder="you@school.edu" autocomplete="email"></div>
+    <div class="field"><label>Password</label><input type="password" id="li-pass" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn bp" onclick="doStudentLogin()" style="margin-bottom:.7rem">Enter exam →</button>
+    <p style="font-size:.77rem;color:var(--mu2);text-align:center">Don't have an account? <a href="qh2-index.html" style="color:var(--ac)">Register on QuizHost</a></p>
+  </div></div>
+</div>
+
+<!-- STEP 3: EXAM SCREEN -->
+<div class="pg" id="pg-exam">
+  <div class="exam-wrap">
+    <div class="etopbar">
+      <div class="etitle-sm" id="e-title-bar">Exam</div>
+      <div class="timer-wrap">
+        <span class="timer-lbl">Time left</span>
+        <div class="timer-num" id="timer-display">00:00</div>
+      </div>
+    </div>
+    <div class="prog-row">
+      <span id="prog-txt">Q1 of 1</span>
+      <div class="pbar"><div class="pfill" id="prog-fill" style="width:0%"></div></div>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="qdots" id="q-dots"></div>
+    <div id="q-body"></div>
+  </div>
+  <!-- Step 4: Submit bar -->
+  <div class="submit-bar">
+    <div class="sub-info">Answered: <strong id="ans-count">0</strong> / <strong id="q-total">0</strong></div>
+    <button class="sub-btn" onclick="openConfirm()">Submit exam →</button>
+  </div>
+</div>
+
+<!-- STEP 5: RESULTS -->
+<div class="pg" id="pg-results">
+  <div class="res-wrap"><div class="res-card" id="res-body"></div></div>
+</div>
+
+<!-- CONFIRM SUBMIT OVERLAY -->
+<div class="ov" id="ov-confirm">
+  <div class="ocard">
+    <h2>Submit exam?</h2>
+    <p>You have answered <strong id="conf-ans">0</strong> of <strong id="conf-total">0</strong> questions. Unanswered questions will be marked wrong.</p>
+    <div class="ocard-btns">
+      <button class="btn bg" onclick="closeConfirm()">Keep going</button>
+      <button class="btn" style="background:var(--ac);color:#fff" onclick="doSubmit()">Yes, submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- TIME UP OVERLAY -->
+<div class="ov" id="ov-timeup">
+  <div class="ocard">
+    <div style="font-size:2.5rem;margin-bottom:.7rem">⏰</div>
+    <h2>Time's up!</h2>
+    <p id="timeup-msg">The exam timer has ended.</p>
+    <div class="ocard-btns">
+      <button class="btn" style="background:var(--ac);color:#fff" onclick="handleTimeUp()">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="qh-core.js"></script>
+<script>
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let EXAM     = null;
+let STUDENT  = null;
+let ANSWERS  = [];    // parallel array to EXAM.questions
+let CUR_Q    = 0;
+let START_TS = 0;     // when this student started
+let TIMER_IV = null;
+let SUBMITTED= false;
+
+function show(id){ document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act')); document.getElementById(id).classList.add('act'); }
+
+/* ═══════════════════════════════════════
+   INIT — read hash, validate, route
+═══════════════════════════════════════ */
+(function init(){
+  const examId = window.location.hash.replace('#','').trim();
+  if(!examId){ show('pg-notfound'); return; }
+
+  const exam = QH.getExam(examId);
+  if(!exam){ show('pg-notfound'); return; }
+  EXAM = exam;
+
+  const now     = Date.now();
+  const expired = QH.isExpired(exam);
+
+  /* If student already logged in, check prior submission */
+  const sess = QH.session();
+  if(sess && sess.role === 'student'){
+    const prev = QH.mySubs(sess.id).find(s => s.examId === examId);
+    if(prev){ showResults(prev); return; }
+    STUDENT = sess;
+  }
+
+  /* Expired + block policy */
+  if(expired && exam.late === 'block'){
+    document.getElementById('closed-msg').textContent = 'This exam ended and is no longer accepting submissions.';
+    show('pg-closed'); return;
+  }
+
+  /* Show register/login */
+  renderLoginPage();
+  show('pg-login');
+})();
+
+/* ═══════════════════════════════════════
+   STEP 1+2: LOGIN PAGE
+═══════════════════════════════════════ */
+function renderLoginPage(){
+  document.getElementById('reg-title').textContent = EXAM.title;
+  const now     = Date.now();
+  const expired = QH.isExpired(EXAM);
+  const maxPts  = EXAM.questions.reduce((a,q)=>a+q.points,0);
+  document.getElementById('reg-chips').innerHTML =
+    `<span class="chip">📚 ${EXAM.subject||'No subject'}</span>
+     <span class="chip">⏱ ${EXAM.duration} min</span>
+     <span class="chip">📝 ${EXAM.questions.length} questions</span>
+     <span class="chip">🏆 ${maxPts} pts</span>`;
+  if(expired){
+    const warn=document.getElementById('reg-warn');
+    warn.textContent='⏰ This exam has closed but late submissions are being accepted.';
+    warn.style.display='block';
+  }
+  /* Pre-fill if session exists */
+  const s=QH.session();
+  if(s && s.role==='student') document.getElementById('li-email').value=s.email;
+}
+
+function doStudentLogin(){
+  const email=document.getElementById('li-email').value.trim();
+  const pass =document.getElementById('li-pass').value;
+  const errEl=document.getElementById('reg-err');
+  errEl.style.display='none';
+
+  if(!email||!pass){ errEl.textContent='Enter your email and password.'; errEl.style.display='block'; return; }
+
+  const res=QH.login({email, password:pass, role:'student'});
+  if(!res.ok){ errEl.textContent=res.err; errEl.style.display='block'; return; }
+
+  /* Check prior submission */
+  const prev=QH.mySubs(res.user.id).find(s=>s.examId===EXAM.id);
+  if(prev){ show('pg-already'); return; }
+
+  STUDENT=res.user;
+  startExam();
+}
+
+/* ═══════════════════════════════════════
+   STEP 3: START EXAM
+═══════════════════════════════════════ */
+function startExam(){
+  /* Persistent start timestamp — survives page refresh */
+  const key='qh_start_'+EXAM.id+'_'+STUDENT.id;
+  let ts=parseInt(localStorage.getItem(key)||'0');
+  if(!ts){ ts=Date.now(); localStorage.setItem(key,ts); }
+  START_TS=ts;
+
+  ANSWERS=EXAM.questions.map(()=>null);
+  CUR_Q=0;
+  SUBMITTED=false;
+
+  document.getElementById('e-title-bar').textContent=EXAM.title;
+  document.getElementById('q-total').textContent=EXAM.questions.length;
+  buildDots();
+  renderQ(0);
+  startTimer();
+  show('pg-exam');
+}
+
+/* ── DOTS ── */
+function buildDots(){
+  document.getElementById('q-dots').innerHTML=
+    EXAM.questions.map((_,i)=>`<div class="qdot ${i===0?'current':''}" id="dot-${i}" onclick="jumpQ(${i})">${i+1}</div>`).join('');
+}
+function syncDots(){
+  EXAM.questions.forEach((_,i)=>{
+    const d=document.getElementById('dot-'+i); if(!d) return;
+    d.className='qdot'+(i===CUR_Q?' current':ANSWERS[i]!==null?' answered':'');
+  });
+}
+
+/* ── TIMER ── */
+function startTimer(){ clearInterval(TIMER_IV); TIMER_IV=setInterval(tickTimer,1000); tickTimer(); }
+function tickTimer(){
+  const end  =EXAM.startedAt+EXAM.duration*60000;
+  const left =Math.max(0,Math.floor((end-Date.now())/1000));
+  const m    =Math.floor(left/60).toString().padStart(2,'0');
+  const s    =(left%60).toString().padStart(2,'0');
+  const el   =document.getElementById('timer-display');
+  el.textContent=m+':'+s;
+  el.className='timer-num'+(left<60?' crit':left<180?' warn':'');
+  if(left<=0){ clearInterval(TIMER_IV); onTimerEnd(); }
+}
+function onTimerEnd(){
+  if(SUBMITTED) return;
+  if(EXAM.late==='block'){
+    document.getElementById('timeup-msg').textContent='Time is up. Your answers will be submitted now.';
+  } else {
+    document.getElementById('timeup-msg').innerHTML='Time is up, but <strong>late submissions are accepted</strong>. You may still submit.';
+  }
+  document.getElementById('ov-timeup').classList.add('open');
+}
+function handleTimeUp(){
+  document.getElementById('ov-timeup').classList.remove('open');
+  if(EXAM.late==='block') doSubmit(true);
+  // else student can still manually submit with late flag
+}
+
+/* ── RENDER QUESTION ── */
+const TLABELS={mcq:'Multiple choice',sa:'Short answer',fitb:'Fill in the blank',tf:'True / False',num:'Numeric',long:'Long answer'};
+function renderQ(idx){
+  CUR_Q=idx;
+  const q=EXAM.questions[idx];
+  const tot=EXAM.questions.length;
+  const done=ANSWERS.filter(a=>a!==null).length;
+  const pct=Math.round((idx+1)/tot*100);
+  document.getElementById('prog-txt').textContent=`Q${idx+1} of ${tot}`;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('ans-count').textContent=done;
+  syncDots();
+
+  let ansUI='';
+  const cur=ANSWERS[idx];
+  if(q.type==='mcq'){
+    ansUI=`<div class="mcq-list">${q.options.filter(Boolean).map((o,oi)=>{
+      const l=String.fromCharCode(65+oi);
+      return`<div class="choice${cur===l?' sel':''}" onclick="pickMCQ('${l}',this)" data-val="${l}">
+        <div class="cletter">${l}</div>${o}
+      </div>`;}).join('')}</div>`;
+  } else if(q.type==='tf'){
+    ansUI=`<div class="tf-row">
+      <div class="tfbtn${cur==='true'?' sel':''}" onclick="pickTF('true',this)">✅ True</div>
+      <div class="tfbtn${cur==='false'?' sel':''}" onclick="pickTF('false',this)">❌ False</div>
+    </div>`;
+  } else if(q.type==='sa'||q.type==='fitb'){
+    ansUI=`<input class="txtans" id="txt-ans" type="text" placeholder="${q.type==='fitb'?'Fill in the blank…':'Your answer…'}" value="${cur||''}" oninput="setTxt(this.value)">`;
+  } else if(q.type==='num'){
+    ansUI=`<input class="txtans" id="txt-ans" type="number" placeholder="Enter a number…" value="${cur!==null?cur:''}" oninput="setNum(this.value)">`;
+  } else if(q.type==='long'){
+    ansUI=`<textarea class="txtans" id="txt-ans" placeholder="Write your answer here…" oninput="setTxt(this.value)">${cur||''}</textarea>`;
+  }
+
+  const isLast=idx===tot-1;
+  document.getElementById('q-body').innerHTML=`
+    <div class="qcard">
+      <div class="qnum">${TLABELS[q.type]} <span class="qpts">${q.points} pt${q.points!==1?'s':''}</span></div>
+      <div class="qtext">${q.text}</div>
+      ${ansUI}
+      <div class="feedback" id="feedback"></div>
+      <div class="qfooter">
+        ${idx>0?`<button class="btn bg" onclick="jumpQ(${idx-1})">← Prev</button>`:''}
+        ${isLast
+          ?`<button class="btn" style="background:rgba(34,211,160,.14);color:var(--gr);border:1px solid rgba(34,211,160,.25)" onclick="openConfirm()">Review &amp; Submit ✓</button>`
+          :`<button class="btn" style="background:var(--ac);color:#fff" onclick="jumpQ(${idx+1})">Next →</button>`}
+      </div>
+    </div>`;
+}
+
+/* ── ANSWER HANDLERS ── */
+function pickMCQ(val,el){
+  if(el.classList.contains('done')) return;
+  document.querySelectorAll('.choice').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  ANSWERS[CUR_Q]=val; syncDots();
+  document.getElementById('ans-count').textContent=ANSWERS.filter(a=>a!==null).length;
+}
+function pickTF(val,el){
+  if(el.classList.contains('done')) return;
+  document.querySelectorAll('.tfbtn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  ANSWERS[CUR_Q]=val; syncDots();
+  document.getElementById('ans-count').textContent=ANSWERS.filter(a=>a!==null).length;
+}
+function setTxt(v){ ANSWERS[CUR_Q]=v.trim()||null; syncDots(); document.getElementById('ans-count').textContent=ANSWERS.filter(a=>a!==null).length; }
+function setNum(v){ ANSWERS[CUR_Q]=v!==''?parseFloat(v):null; syncDots(); document.getElementById('ans-count').textContent=ANSWERS.filter(a=>a!==null).length; }
+function jumpQ(i){ renderQ(i); }
+
+/* ── STEP 4: SUBMIT ── */
+function openConfirm(){
+  document.getElementById('conf-ans').textContent=ANSWERS.filter(a=>a!==null).length;
+  document.getElementById('conf-total').textContent=EXAM.questions.length;
+  document.getElementById('ov-confirm').classList.add('open');
+}
+function closeConfirm(){ document.getElementById('ov-confirm').classList.remove('open'); }
+
+function doSubmit(auto=false){
+  if(SUBMITTED) return;
+  SUBMITTED=true;
+  clearInterval(TIMER_IV);
+  document.getElementById('ov-confirm').classList.remove('open');
+
+  const now    =Date.now();
+  const isLate =now > (EXAM.startedAt+EXAM.duration*60000);
+
+  /* Step 6 — record results */
+  const sub=QH.submitExam({
+    examId:  EXAM.id,
+    student: STUDENT,
+    answers: ANSWERS,
+    isLate,
+    startedAt: START_TS,
+  });
+
+  /* Clean timer key */
+  localStorage.removeItem('qh_start_'+EXAM.id+'_'+STUDENT.id);
+
+  /* Step 5 — show result screen */
+  showResults(sub);
+}
+
+/* ═══════════════════════════════════════
+   STEP 5: RESULT SCREEN
+═══════════════════════════════════════ */
+function showResults(sub){
+  show('pg-results');
+  const maxPts=EXAM.questions.reduce((a,q)=>a+q.points,0);
+  const graded=sub.graded;
+  const score =sub.score??0;
+  const pct   =graded&&maxPts?Math.round(score/maxPts*100):0;
+  const correct=sub.answers.filter(a=>a.correct===true).length;
+  const wrong  =sub.answers.filter(a=>a.correct===false).length;
+  const pend   =sub.answers.filter(a=>a.correct===null).length;
+  const offset =graded?(408-408*(pct/100)).toFixed(1):408;
+  const emoji  =pct>=80?'🏆':pct>=60?'🎯':pct>=40?'💪':'📚';
+
+  const reviewHTML=sub.answers.map((a,i)=>{
+    const q=EXAM.questions[i];
+    const pc=a.correct===true?'p-ok':a.correct===false?'p-no':'p-pend';
+    const pt=a.correct===true?'✓ Correct':a.correct===false?'✗ Wrong':'Pending';
+    let ua = a.userAnswer;
+    if(ua && typeof ua === 'object' && ua.isCodingAns) ua = '[Java Code Submitted]';
+    return`<div class="rev-item">
+      <div class="rev-q">Q${i+1}. ${q.text}</div>
+      <div class="rev-row">
+        <span>Your answer: <strong>${ua??'—'}</strong></span>
+        <span class="pill ${pc}">${pt}</span>
+        <span style="color:var(--ac)">${a.points}/${q.points}pts</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  /* ── Graded result ── */
+  if(graded){
+    document.getElementById('res-body').innerHTML=`
+      <div class="res-hero">
+        <div class="res-emoji">${emoji}</div>
+        <div class="res-title">${pct>=80?'Excellent!':pct>=60?'Good job!':pct>=40?'Keep going!':'Nice try!'}</div>
+        <div class="res-sub">${EXAM.title} · ${sub.isLate?'⏰ Late submission':'✓ On time'}</div>
+        <div class="ring-wrap">
+          <svg width="136" height="136" viewBox="0 0 136 136">
+            <circle cx="68" cy="68" r="62" fill="none" stroke="rgba(79,110,247,0.1)" stroke-width="10"/>
+            <circle cx="68" cy="68" r="62" fill="none" stroke="url(#sg)" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="390" stroke-dashoffset="${offset}" id="s-ring" style="transition:stroke-dashoffset 1.3s ease"/>
+            <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#4f6ef7"/><stop offset="100%" stop-color="#22d3a0"/>
+            </linearGradient></defs>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-num">${score}</div>
+            <div class="ring-lbl">/ ${maxPts} pts</div>
+          </div>
+        </div>
+      </div>
+      <div class="stats3">
+        <div class="sm"><div class="smv" style="color:var(--gr)">${correct}</div><div class="sml">Correct</div></div>
+        <div class="sm"><div class="smv" style="color:var(--rd)">${wrong}</div><div class="sml">Wrong</div></div>
+        <div class="sm"><div class="smv" style="color:var(--ac)">${pct}%</div><div class="sml">Score</div></div>
+      </div>
+      <div>${reviewHTML}</div>
+      <div style="text-align:center;margin-top:1.4rem">
+        <a href="qh2-student-dashboard.html" style="color:var(--ac);font-size:.84rem">← Go to my dashboard</a>
+      </div>`;
+  } else {
+    /* ── Pending result (Step 6: email later) ── */
+    document.getElementById('res-body').innerHTML=`
+      <div class="res-hero">
+        <div class="res-emoji">📬</div>
+        <div class="res-title">Submitted!</div>
+        <div class="res-sub">${EXAM.title} · ${sub.isLate?'⏰ Late':'✓ On time'}</div>
+      </div>
+      <div style="background:rgba(247,183,49,.06);border:1px solid rgba(247,183,49,.2);border-radius:12px;padding:1.2rem;text-align:center;margin-bottom:1.4rem">
+        <div style="font-size:1.3rem;margin-bottom:.4rem">⏳</div>
+        <div style="font-weight:600;margin-bottom:.3rem">Results pending</div>
+        <div style="font-size:.82rem;color:var(--mu2);line-height:1.6">Your teacher hasn't added the answer key yet.<br>Once added, your score will be calculated and emailed to <strong>${sub.email}</strong>.</div>
+      </div>
+      <div>${sub.answers.map((a,i)=>`<div class="rev-item">
+        <div class="rev-q">Q${i+1}. ${EXAM.questions[i].text}</div>
+        <div class="rev-row">
+          <span>Your answer: <strong>${a.userAnswer??'—'}</strong></span>
+          <span class="pill p-pend">Pending</span>
+        </div>
+      </div>`).join('')}</div>
+      <div style="text-align:center;margin-top:1.4rem">
+        <a href="qh2-student-dashboard.html" style="color:var(--ac);font-size:.84rem">← My dashboard</a>
+      </div>`;
+  }
+}
+
+/* close overlays on backdrop */
+['ov-confirm','ov-timeup'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{ if(e.target.id===id) document.getElementById(id).classList.remove('open'); });
+});
+
+/* keyboard shortcut */
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&document.getElementById('pg-login').classList.contains('act')) doStudentLogin(); });
+</script>
+</body>
+</html>

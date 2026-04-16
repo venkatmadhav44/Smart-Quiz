@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizHost — Build Coding Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--s1:#13141f;--s2:#1a1b2e;--s3:#21223a;--ac:#4f6ef7;--ach:#6b85ff;--gr:#22d3a0;--rd:#f45b69;--am:#f7b731;--tx:#eeeef5;--mu:#6b6d85;--mu2:#9596ae;--b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--gw:rgba(79,110,247,0.28);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;font-size:14px;}
+.sb{width:220px;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:50;}
+.sb-brand{padding:1.3rem 1.2rem;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:0.55rem;}
+.bm{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--ac),#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#fff;flex-shrink:0;}
+.bt{font-size:1rem;font-weight:700;letter-spacing:-0.025em;}.bt span{color:var(--ac);}
+.sb-nav{flex:1;padding:0.7rem 0;overflow-y:auto;}
+.nav-sec{font-size:0.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);padding:0.55rem 1.2rem 0.25rem;}
+.nl{display:flex;align-items:center;gap:0.65rem;padding:0.55rem 1.2rem;color:var(--mu2);font-size:0.83rem;font-weight:500;cursor:pointer;transition:all .14s;border-left:2px solid transparent;text-decoration:none;}
+.nl:hover{color:var(--tx);background:rgba(255,255,255,0.025);}
+.nl.act{color:var(--ac);border-left-color:var(--ac);background:rgba(79,110,247,0.07);}
+.ni{font-size:0.95rem;width:17px;text-align:center;}
+.sb-foot{padding:0.9rem 1.2rem;border-top:1px solid var(--b1);}
+.uc{display:flex;align-items:center;gap:0.55rem;padding:0.45rem;border-radius:8px;background:var(--s2);}
+.ua{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#a78bfa);display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;flex-shrink:0;}
+.un{font-size:0.78rem;font-weight:600;}.ur{font-size:0.65rem;color:var(--mu);}
+.main{flex:1;margin-left:220px;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--s1);border-bottom:1px solid var(--b1);padding:0.85rem 1.8rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.pg-title{font-size:0.95rem;font-weight:600;}
+.content{flex:1;padding:1.8rem;overflow-y:auto;}
+.btn{display:inline-flex;align-items:center;gap:0.35rem;padding:0.45rem 0.9rem;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:0.8rem;font-weight:500;cursor:pointer;transition:all .14s;border:none;}
+.bp{background:var(--ac);color:#fff;}.bp:hover{background:var(--ach);box-shadow:0 0 14px var(--gw);}
+.bg{background:transparent;color:var(--mu2);border:1px solid var(--b1);}.bg:hover{color:var(--tx);border-color:var(--b2);}
+.bsm{padding:.28rem .65rem;font-size:.73rem;}
+.bfull{width:100%;justify-content:center;padding:.75rem;}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:1.4rem;}
+.ctitle{font-size:0.87rem;font-weight:600;margin-bottom:1.1rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;}
+.blayout{display:grid;grid-template-columns:1fr 288px;gap:1.3rem;align-items:start;}
+.field{margin-bottom:0.9rem;}
+.field label{display:block;font-size:0.72rem;font-weight:500;color:var(--mu2);margin-bottom:.26rem;letter-spacing:.02em;}
+.field input:not([type="radio"]):not([type="checkbox"]),.field select,.field textarea{width:100%;padding:.62rem .88rem;border-radius:8px;border:1px solid var(--b2);background:var(--s2);color:var(--tx);font-family:'Space Grotesk',sans-serif;font-size:.86rem;outline:none;transition:border-color .14s;}
+.field input:not([type="radio"]):not([type="checkbox"]):focus,.field select:focus,.field textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(79,110,247,.09);}
+.field textarea{resize:vertical;min-height:90px;font-family:monospace;font-size:.82rem;}
+.field select option{background:var(--s2);}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;}
+.rg{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.1rem;}
+.ro{display:flex;align-items:center;gap:.35rem;padding:.42rem .8rem;border-radius:7px;border:1px solid var(--b2);cursor:pointer;font-size:.8rem;transition:all .14s;}
+.ro:hover{border-color:var(--ac);}
+.ro.sel{border-color:var(--ac);background:rgba(79,110,247,.08);color:var(--ac);}
+.tc-list{display:flex;flex-direction:column;gap:.75rem;margin-bottom:.75rem;}
+.tc-row{background:var(--s2);border:1px solid var(--b1);border-radius:11px;padding:1rem;position:relative;}
+.tc-row:hover{border-color:var(--b2);}
+.tc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;font-size:.8rem;font-weight:600;}
+.tc-io{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.5rem;}
+.tca{position:absolute;top:.7rem;right:.7rem;}
+.toast{position:fixed;bottom:1.4rem;right:1.4rem;z-index:500;background:var(--s1);border:1px solid var(--b2);border-radius:10px;padding:.75rem 1.1rem;font-size:.83rem;font-weight:500;opacity:0;transform:translateY(8px);transition:all .22s;pointer-events:none;max-width:300px;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{border-color:rgba(34,211,160,.4);color:var(--gr);}
+.toast.err{border-color:rgba(244,91,105,.4);color:var(--rd);}
+.ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:1rem;}
+.ov.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:18px;width:100%;max-width:440px;padding:1.8rem;position:relative;animation:popIn .2s ease;max-height:90vh;overflow-y:auto;text-align:center;}
+@keyframes popIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.lbox{display:flex;align-items:center;gap:.55rem;background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:.55rem .9rem;font-size:.78rem;font-family:monospace;color:var(--mu2);}
+.lbox span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* LANGUAGE SELECTOR PILLS */
+.lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.5rem;margin-top:.3rem;}
+.lang-pill{display:flex;align-items:center;gap:.5rem;padding:.5rem .8rem;border-radius:8px;border:1px solid var(--b2);cursor:pointer;font-size:.8rem;transition:all .15s;background:var(--s2);}
+.lang-pill:hover{border-color:var(--ac);}
+.lang-pill.sel{border-color:var(--ac);background:rgba(79,110,247,.1);color:var(--ac);}
+.lang-pill input{display:none;}
+.lang-icon{font-size:.95rem;}
+
+/* INFO BOX */
+.info-box{background:rgba(79,110,247,.07);border:1px solid rgba(79,110,247,.2);border-radius:9px;padding:.75rem 1rem;font-size:.78rem;color:var(--mu2);line-height:1.55;margin-bottom:.9rem;}
+.info-box strong{color:var(--ac);}
+</style>
+</head>
+<body>
+
+<div class="sb">
+  <div class="sb-brand">
+    <div class="bm">Q</div>
+    <div class="bt">Quiz<span>Host</span></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-sec">Overview</div>
+    <a class="nl" href="qh2-host-dashboard.html"><span class="ni">🏠</span>Dashboard</a>
+    <div class="nav-sec">Exam — Host flow</div>
+    <a class="nl" href="qh2-host-dashboard.html"><span class="ni">✏️</span>2. Build exam</a>
+    <div class="nl act"><span class="ni">💻</span>Build coding exam</div>
+    <a class="nl" href="qh2-host-dashboard.html"><span class="ni">📋</span>My exams</a>
+    <a class="nl" href="qh2-host-dashboard.html"><span class="ni">📡</span>5. Live monitor</a>
+    <div class="nav-sec">Results</div>
+    <a class="nl" href="qh2-host-dashboard.html"><span class="ni">✅</span>6. Update answers</a>
+    <a class="nl" href="qh2-host-dashboard.html"><span class="ni">📊</span>7. Reports &amp; email</a>
+  </nav>
+  <div class="sb-foot">
+    <div class="uc">
+      <div class="ua" id="uAv">H</div>
+      <div><div class="un" id="uName">Host</div><div class="ur">Host / Teacher</div></div>
+    </div>
+    <button class="btn bg bfull" style="margin-top:.6rem;font-size:.75rem" onclick="QH.clearSession();window.location.href='qh2-index.html'">Sign out</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="pg-title" id="pg-title-el">Build Coding Exam</div>
+  </div>
+  <div class="content">
+
+    <div class="blayout">
+      <div>
+
+        <!-- STEP 1: EXAM DETAILS -->
+        <div class="card" style="margin-bottom:1rem">
+          <div class="ctitle">Step 1 — Exam details</div>
+          <div class="fr2">
+            <div class="field"><label>Exam title *</label><input type="text" id="b-title" placeholder="e.g. Arrays & Loops Challenge" oninput="updatePreview()"></div>
+            <div class="field"><label>Subject</label><input type="text" id="b-subject" placeholder="Computer Science" oninput="updatePreview()"></div>
+          </div>
+          <div class="fr3">
+            <div class="field"><label>Duration (min) *</label><input type="number" id="b-dur" value="60" min="1" oninput="updatePreview()"></div>
+            <div class="field"><label>Total marks</label><input type="number" id="b-marks" value="100" min="1" oninput="updatePreview()"></div>
+            <div class="field"><label>Report email *</label><input type="email" id="b-email" placeholder="host@school.edu"></div>
+          </div>
+          <div class="field">
+            <label>Late submission policy</label>
+            <div class="rg" id="rg-late">
+              <label class="ro sel"><input type="radio" name="rlate" value="block" checked> Block after timer</label>
+              <label class="ro"><input type="radio" name="rlate" value="accept"> Accept as late</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: LANGUAGE -->
+        <div class="card" style="margin-bottom:1rem">
+          <div class="ctitle">Step 2 — Allowed language</div>
+          <div class="info-box">
+            Students will write code in the language you select. The exam page will show the matching editor label and starter code template. Code is executed via the <strong>Piston API</strong> — no server setup needed.
+          </div>
+          <div class="field">
+            <label>Select one language for this exam</label>
+            <div class="lang-grid" id="lang-grid"></div>
+          </div>
+        </div>
+
+        <!-- STEP 3: PROBLEM -->
+        <div class="card" style="margin-bottom:1rem">
+          <div class="ctitle">Step 3 — Problem statement</div>
+          <div class="field"><label>Problem description (instructions) *</label>
+            <textarea id="b-prob" rows="6" placeholder="Write a program that reads two integers from stdin separated by a newline and prints their sum."></textarea>
+          </div>
+          <div class="field">
+            <label>Starter code <span style="color:var(--mu)">(optional — shown to student in editor)</span></label>
+            <textarea id="b-starter" rows="8" placeholder="Starter code will auto-populate when you pick a language above…"></textarea>
+          </div>
+        </div>
+
+        <!-- STEP 4: TEST CASES -->
+        <div class="card">
+          <div class="ctitle">Step 4 — Test cases <span id="tc-count" style="font-size:.7rem;font-weight:400;color:var(--mu2)">0 total</span></div>
+          <div class="info-box">
+            <strong>Public</strong> test cases are shown to students as examples. <strong>Private</strong> test cases run silently and are used for scoring. Add at least one private test case to grade the submission.
+          </div>
+          <div class="tc-list" id="tc-list"></div>
+          <div style="text-align:center"><button class="btn bg" onclick="addTestCase()">+ Add test case</button></div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div>
+        <div class="card" style="position:sticky;top:1rem">
+          <div class="ctitle">Step 5 — Publish</div>
+          <div id="b-preview" style="font-size:.8rem;color:var(--mu2);margin-bottom:1rem">Fill in the details to preview.</div>
+          <button class="btn bp bfull" style="margin-bottom:.5rem" onclick="doPublish()">🚀 Publish &amp; get link</button>
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--b1);font-size:.72rem;color:var(--mu2)">
+            <div style="font-weight:600;margin-bottom:.4rem">Supported languages via Piston API:</div>
+            <div id="lang-info-panel" style="line-height:1.7"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PUBLISH SUCCESS MODAL -->
+<div class="ov" id="pubOv">
+  <div class="modal">
+    <h2 style="margin-bottom:.4rem">🎉 Coding exam published!</h2>
+    <p style="font-size:.83rem;color:var(--mu2);margin-bottom:1.3rem">Share this link with your students. Exam is live for <strong id="pub-dur">60</strong> minutes.</p>
+    <div class="lbox"><span id="pub-link"></span><button class="btn bg bsm" onclick="copyLink()">Copy</button></div>
+    <div style="margin-top:1.3rem;display:flex;gap:.6rem;justify-content:center">
+      <button class="btn bp" onclick="closePubOv(); window.location.href='qh2-host-dashboard.html'">Go to dashboard</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="qh-core.js"></script>
+<script>
+/* ── AUTH ── */
+const ME = QH.session();
+if(!ME || ME.role !== 'host'){ window.location.href = 'qh2-index.html'; }
+document.getElementById('uName').textContent = ME.firstName + ' ' + ME.lastName;
+document.getElementById('uAv').textContent   = (ME.firstName[0]+ME.lastName[0]).toUpperCase();
+document.getElementById('b-email').value     = ME.email;
+
+/* ══════════════════════════════════════════
+   LANGUAGE DEFINITIONS
+   pistonLang  = language slug sent to Piston API
+   pistonVer   = version string ("*" = latest)
+   fileExt     = file extension for display
+   label       = human-readable label
+   icon        = emoji icon
+   starter     = default starter code template
+═══════════════════════════════════════════ */
+const LANGS = {
+  java: {
+    pistonLang: 'java', pistonVer: '*', fileExt: 'Main.java', label: 'Java', icon: '☕',
+    starter: `import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Your code here\n    }\n}`,
+  },
+  python: {
+    pistonLang: 'python', pistonVer: '*', fileExt: 'main.py', label: 'Python 3', icon: '🐍',
+    starter: `import sys\n\n# Your code here\nfor line in sys.stdin:\n    line = line.strip()\n    # process line\n    print(line)\n`,
+  },
+  cpp: {
+    pistonLang: 'c++', pistonVer: '*', fileExt: 'main.cpp', label: 'C++', icon: '⚙️',
+    starter: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Your code here\n    return 0;\n}`,
+  },
+  c: {
+    pistonLang: 'c', pistonVer: '*', fileExt: 'main.c', label: 'C', icon: '🔩',
+    starter: `#include <stdio.h>\n\nint main() {\n    // Your code here\n    return 0;\n}`,
+  },
+  javascript: {
+    pistonLang: 'javascript', pistonVer: '*', fileExt: 'main.js', label: 'JavaScript', icon: '🟨',
+    starter: `const readline = require('readline');\nconst rl = readline.createInterface({ input: process.stdin });\nconst lines = [];\nrl.on('line', l => lines.push(l.trim()));\nrl.on('close', () => {\n    // Your code here — lines[] contains all input lines\n    console.log(lines[0]);\n});\n`,
+  },
+  typescript: {
+    pistonLang: 'typescript', pistonVer: '*', fileExt: 'main.ts', label: 'TypeScript', icon: '🔷',
+    starter: `import * as readline from 'readline';\nconst rl = readline.createInterface({ input: process.stdin });\nconst lines: string[] = [];\nrl.on('line', (l: string) => lines.push(l.trim()));\nrl.on('close', () => {\n    // Your code here\n    console.log(lines[0]);\n});\n`,
+  },
+  go: {
+    pistonLang: 'go', pistonVer: '*', fileExt: 'main.go', label: 'Go', icon: '🐹',
+    starter: `package main\n\nimport (\n    "bufio"\n    "fmt"\n    "os"\n)\n\nfunc main() {\n    scanner := bufio.NewScanner(os.Stdin)\n    for scanner.Scan() {\n        line := scanner.Text()\n        // Your code here\n        fmt.Println(line)\n    }\n}`,
+  },
+  rust: {
+    pistonLang: 'rust', pistonVer: '*', fileExt: 'main.rs', label: 'Rust', icon: '🦀',
+    starter: `use std::io::{self, BufRead};\n\nfn main() {\n    let stdin = io::stdin();\n    for line in stdin.lock().lines() {\n        let line = line.unwrap();\n        // Your code here\n        println!("{}", line);\n    }\n}`,
+  },
+};
+
+let selectedLang = 'java';
+let testCases    = [];
+let editingExamId = null;
+
+/* ── BUILD LANGUAGE PILL GRID ── */
+function buildLangGrid() {
+  const grid    = document.getElementById('lang-grid');
+  const infoEl  = document.getElementById('lang-info-panel');
+  grid.innerHTML = Object.entries(LANGS).map(([key, L]) => `
+    <label class="lang-pill ${key === selectedLang ? 'sel' : ''}" id="pill-${key}">
+      <input type="radio" name="lang" value="${key}" ${key === selectedLang ? 'checked' : ''} onchange="pickLang('${key}')">
+      <span class="lang-icon">${L.icon}</span>
+      <span>${L.label}</span>
+    </label>`).join('');
+  updateLangInfo();
+}
+
+function pickLang(key) {
+  if(!LANGS[key]) return;
+  selectedLang = key;
+  document.querySelectorAll('.lang-pill').forEach(p => p.classList.remove('sel'));
+  document.getElementById('pill-' + key)?.classList.add('sel');
+  // Auto-fill starter code only if field is currently empty or matches another starter
+  const starterEl = document.getElementById('b-starter');
+  const currentStarter = starterEl.value.trim();
+  const isDefaultOrEmpty = !currentStarter || Object.values(LANGS).some(L => L.starter.trim() === currentStarter);
+  if(isDefaultOrEmpty) starterEl.value = LANGS[key].starter;
+  updateLangInfo();
+  updatePreview();
+}
+
+function updateLangInfo() {
+  const L = LANGS[selectedLang];
+  document.getElementById('lang-info-panel').innerHTML = Object.entries(LANGS).map(([k, l]) =>
+    `<span style="opacity:${k===selectedLang?1:.45}">${l.icon} ${l.label}</span>&nbsp; `
+  ).join('');
+  document.getElementById('pg-title-el').textContent = `Build ${L.label} Coding Exam`;
+}
+
+/* ── RADIO PILLS (late policy) ── */
+document.querySelectorAll('.rg').forEach(g => {
+  g.querySelectorAll('.ro').forEach(o => {
+    o.addEventListener('click', () => { g.querySelectorAll('.ro').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); });
+  });
+});
+
+function getRadio(name){ const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; }
+
+/* ── PREVIEW ── */
+function updatePreview() {
+  const t = document.getElementById('b-title').value || 'Untitled';
+  const d = document.getElementById('b-dur').value   || 60;
+  const m = document.getElementById('b-marks').value || 100;
+  const L = LANGS[selectedLang];
+  document.getElementById('b-preview').innerHTML =
+    `<strong style="color:var(--tx)">${t}</strong><br>${L.icon} ${L.label} · ${m} marks · ${d} min · ${testCases.length} test case${testCases.length !== 1 ? 's' : ''}`;
+  document.getElementById('tc-count').textContent = testCases.length + ' total';
+}
+
+/* ── TEST CASES ── */
+function renderTestCases() {
+  const el = document.getElementById('tc-list');
+  if(!testCases.length) {
+    el.innerHTML = '<div style="font-size:.8rem;color:var(--mu2);text-align:center;padding:.5rem 0">No test cases yet. Add at least one private test case for grading.</div>';
+    updatePreview(); return;
+  }
+  el.innerHTML = testCases.map((tc, i) => `
+    <div class="tc-row">
+      <div class="tca"><button class="btn bg bsm" onclick="removeTestCase(${i})">✕</button></div>
+      <div class="tc-head">Test Case ${i+1}
+        <label style="font-weight:normal;display:flex;align-items:center;gap:.3rem;cursor:pointer;font-size:.78rem">
+          <input type="checkbox" onchange="togglePublic(${i}, this.checked)" ${tc.isPublic ? 'checked' : ''}>
+          Show to students (public example)
+        </label>
+      </div>
+      <div class="tc-io">
+        <div class="field" style="margin:0"><label>Input (stdin)</label><textarea oninput="updateTC(${i},'input',this.value)" style="min-height:55px;font-family:monospace;font-size:.78rem">${tc.input}</textarea></div>
+        <div class="field" style="margin:0"><label>Expected output (stdout) *</label><textarea oninput="updateTC(${i},'output',this.value)" style="min-height:55px;font-family:monospace;font-size:.78rem">${tc.output}</textarea></div>
+      </div>
+      <div style="font-size:.7rem;color:var(--mu2)">Tip: output must match exactly (whitespace trimmed per line). Leave trailing newlines out.</div>
+    </div>`).join('');
+  updatePreview();
+}
+
+function addTestCase()             { testCases.push({ input: '', output: '', isPublic: false }); renderTestCases(); }
+function removeTestCase(i)         { testCases.splice(i, 1); renderTestCases(); }
+function updateTC(i, key, val)     { testCases[i][key] = val; }
+function togglePublic(i, val)      { testCases[i].isPublic = val; }
+
+/* ── PUBLISH ── */
+function doPublish() {
+  const title   = document.getElementById('b-title').value.trim();
+  const subject = document.getElementById('b-subject').value.trim();
+  const email   = document.getElementById('b-email').value.trim();
+  const dur     = parseInt(document.getElementById('b-dur').value)   || 60;
+  const marks   = parseInt(document.getElementById('b-marks').value) || 100;
+  const late    = getRadio('rlate') || 'block';
+  const prob    = document.getElementById('b-prob').value.trim();
+  const starter = document.getElementById('b-starter').value;
+
+  if(!title)               { toast('Enter exam title.', 'err'); return; }
+  if(!email)               { toast('Enter host email.', 'err'); return; }
+  if(!prob)                { toast('Enter problem description.', 'err'); return; }
+  if(!testCases.length)    { toast('Add at least one test case.', 'err'); return; }
+  if(!testCases.some(tc => tc.output.trim())) { toast('At least one test case must have an expected output.', 'err'); return; }
+
+  const L = LANGS[selectedLang];
+  const questionPayload = [{
+    type:        'coding',
+    text:        prob,
+    points:      marks,
+    starterCode: starter,
+    language:    selectedLang,         // key → e.g. "java"
+    pistonLang:  L.pistonLang,         // piston slug → e.g. "java"
+    pistonVer:   L.pistonVer,          // version → "*"
+    fileExt:     L.fileExt,            // display name → "Main.java"
+    langLabel:   L.label,              // "Java"
+    langIcon:    L.icon,               // "☕"
+    testCases:   JSON.parse(JSON.stringify(testCases)),
+  }];
+
+  if(editingExamId) {
+    const exams = QH.exams();
+    const idx   = exams.findIndex(e => e.id === editingExamId);
+    if(idx > -1) {
+      exams[idx].title     = title;
+      exams[idx].subject   = subject;
+      exams[idx].hostEmail = email;
+      exams[idx].duration  = dur;
+      exams[idx].marks     = marks;
+      exams[idx].late      = late;
+      exams[idx].questions = questionPayload;
+      QH.saveExams(exams);
+    }
+    toast('Coding exam updated! 🎉', 'ok');
+    setTimeout(() => window.location.href = 'qh2-host-dashboard.html', 1500);
+    return;
+  }
+
+  const exam = QH.publishExam({
+    title, subject, hostId: ME.id, hostEmail: email, hostName: ME.firstName+' '+ME.lastName,
+    duration: dur, marks, late, ansMode: 'now', questions: questionPayload,
+  });
+  /* Tag as coding so examLink() routes to qh2-coding-exam.html */
+  const exams = QH.exams();
+  const idx   = exams.findIndex(e => e.id === exam.id);
+  if(idx > -1){ exams[idx].isCoding = true; QH.saveExams(exams); }
+
+  document.getElementById('pub-link').textContent = QH.examLink(exam.id);
+  document.getElementById('pub-dur').textContent  = dur;
+  document.getElementById('pubOv').classList.add('open');
+  toast('Coding exam published! 🎉', 'ok');
+}
+
+function closePubOv(){ document.getElementById('pubOv').classList.remove('open'); }
+function copyLink(){
+  const t = document.getElementById('pub-link').textContent;
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t);
+  else { const ta = document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+  toast('Link copied!', 'ok');
+}
+
+function toast(msg, type='ok'){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast show ' + type;
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+/* ── EDIT MODE ── */
+(function initEdit(){
+  const urlParams = new URLSearchParams(window.location.search);
+  const editId    = urlParams.get('edit');
+  if(!editId) { buildLangGrid(); updatePreview(); renderTestCases(); return; }
+
+  const e = QH.getExam(editId);
+  if(!e || !e.isCoding) { buildLangGrid(); updatePreview(); renderTestCases(); return; }
+
+  editingExamId = e.id;
+  document.getElementById('b-title').value    = e.title;
+  document.getElementById('b-subject').value  = e.subject || '';
+  document.getElementById('b-dur').value      = e.duration;
+  document.getElementById('b-marks').value    = e.marks || 100;
+  document.getElementById('b-email').value    = e.hostEmail;
+
+  document.querySelectorAll('input[name="rlate"]').forEach(r => {
+    r.parentElement.classList.remove('sel');
+    if(r.value === e.late){ r.checked = true; r.parentElement.classList.add('sel'); }
+  });
+
+  const q = e.questions[0];
+  if(q) {
+    selectedLang = q.language || 'java';
+    document.getElementById('b-prob').value    = q.text        || '';
+    document.getElementById('b-starter').value = q.starterCode || '';
+    testCases = JSON.parse(JSON.stringify(q.testCases || []));
+  }
+
+  buildLangGrid(); updatePreview(); renderTestCases();
+  document.getElementById('pg-title-el').textContent = 'Edit Coding Exam';
+  document.querySelector('button[onclick="doPublish()"]').innerHTML = '💾 Save changes';
+  toast('Exam loaded for editing.', 'ok');
+})();
+</script>
+</body>
+</html>

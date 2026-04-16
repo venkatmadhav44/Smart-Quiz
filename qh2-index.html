@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizHost — Professional Exam Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--bg2:#0f1018;--s1:#13141f;--s2:#1a1b2e;--s3:#21223a;--ac:#4f6ef7;--ach:#6b85ff;--gr:#22d3a0;--rd:#f45b69;--am:#f7b731;--tx:#eeeef5;--mu:#6b6d85;--mu2:#9596ae;--b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--gw:rgba(79,110,247,0.28);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(79,110,247,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(79,110,247,0.025) 1px,transparent 1px);
+  background-size:52px 52px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 3.5rem;background:rgba(8,9,13,0.82);backdrop-filter:blur(28px);border-bottom:1px solid var(--b1);}
+.logo{display:flex;align-items:center;gap:0.55rem;}
+.lm{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--ac),#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#fff;}
+.lt{font-size:1.15rem;font-weight:700;letter-spacing:-0.03em;color:var(--tx);}
+.lt span{color:var(--ac);}
+.nav-r{display:flex;gap:0.7rem;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.55rem 1.25rem;border-radius:9px;font-family:'Space Grotesk',sans-serif;font-size:0.875rem;font-weight:500;cursor:pointer;transition:all 0.16s;border:none;text-decoration:none;white-space:nowrap;}
+.btn-ghost{background:transparent;color:var(--mu2);border:1px solid var(--b1);}
+.btn-ghost:hover{color:var(--tx);border-color:var(--b2);}
+.btn-solid{background:var(--ac);color:#fff;box-shadow:0 2px 16px var(--gw);}
+.btn-solid:hover{background:var(--ach);box-shadow:0 4px 28px var(--gw);}
+.btn-lg{padding:0.85rem 2rem;font-size:1rem;border-radius:11px;}
+.btn-full{width:100%;justify-content:center;padding:0.82rem;}
+.btn-outline{background:transparent;color:var(--ac);border:1px solid rgba(79,110,247,0.35);}
+.btn-outline:hover{background:rgba(79,110,247,0.07);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:9rem 2rem 6rem;position:relative;z-index:1;}
+.eyebrow{display:inline-flex;align-items:center;gap:0.45rem;background:rgba(79,110,247,0.1);border:1px solid rgba(79,110,247,0.22);border-radius:100px;padding:0.28rem 1rem;font-size:0.78rem;font-weight:500;color:var(--ac);margin-bottom:2rem;animation:fu 0.5s ease both;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--gr);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:'Instrument Serif',serif;font-size:clamp(3.2rem,6.5vw,6.2rem);line-height:1.04;letter-spacing:-0.025em;margin-bottom:1.5rem;animation:fu 0.5s 0.07s ease both;}
+h1 em{font-style:italic;color:var(--ac);}
+.hero-p{font-size:1.1rem;color:var(--mu2);max-width:540px;line-height:1.75;margin-bottom:3rem;animation:fu 0.5s 0.14s ease both;}
+.hero-cta{display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;animation:fu 0.5s 0.2s ease both;}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* FLOW DIAGRAM SECTION */
+.flow-section{padding:5rem 3rem;position:relative;z-index:1;background:var(--bg2);}
+.flow-section .sec-label{font-size:0.72rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--ac);margin-bottom:0.7rem;}
+.flow-section .sec-title{font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);line-height:1.1;margin-bottom:3rem;}
+.flow-cols{display:grid;grid-template-columns:1fr 1fr;gap:3rem;max-width:900px;margin:0 auto;}
+.flow-col h3{font-size:0.85rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--mu2);margin-bottom:1.5rem;padding-bottom:0.5rem;border-bottom:1px solid var(--b1);}
+.flow-steps{display:flex;flex-direction:column;gap:0;}
+.flow-step{display:flex;gap:0.9rem;position:relative;padding-bottom:1.4rem;}
+.flow-step:last-child{padding-bottom:0;}
+.flow-step:not(:last-child) .step-line{position:absolute;left:15px;top:32px;bottom:0;width:1px;background:linear-gradient(to bottom,var(--b2),transparent);}
+.step-bubble{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0;position:relative;z-index:1;}
+.host-bubble{background:rgba(79,110,247,0.15);border:1px solid rgba(79,110,247,0.35);color:var(--ac);}
+.stu-bubble{background:rgba(34,211,160,0.12);border:1px solid rgba(34,211,160,0.3);color:var(--gr);}
+.step-body{flex:1;padding-top:0.3rem;}
+.step-title{font-size:0.88rem;font-weight:600;margin-bottom:0.18rem;}
+.step-desc{font-size:0.76rem;color:var(--mu2);line-height:1.5;}
+.step-tag{display:inline-block;font-size:0.65rem;font-weight:600;padding:0.12rem 0.45rem;border-radius:4px;margin-top:0.3rem;}
+.tag-green{background:rgba(34,211,160,0.1);color:var(--gr);}
+.tag-amber{background:rgba(247,183,49,0.1);color:var(--am);}
+.tag-blue{background:rgba(79,110,247,0.1);color:var(--ac);}
+.tag-red{background:rgba(244,91,105,0.1);color:var(--rd);}
+
+/* FEATURES */
+.features{padding:5rem 3rem;position:relative;z-index:1;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--b1);border:1px solid var(--b1);border-radius:16px;overflow:hidden;margin-top:3rem;}
+.feat{background:var(--s1);padding:2rem;transition:background .2s;}
+.feat:hover{background:var(--s2);}
+.feat-icon{font-size:1.5rem;margin-bottom:0.9rem;}
+.feat h3{font-size:0.95rem;font-weight:600;margin-bottom:0.4rem;}
+.feat p{font-size:0.82rem;color:var(--mu2);line-height:1.65;}
+
+/* CTA BANNER */
+.cta-banner{margin:0 3rem 5rem;border-radius:20px;background:linear-gradient(135deg,rgba(79,110,247,0.18),rgba(167,139,250,0.1));border:1px solid rgba(79,110,247,0.2);padding:4rem 3rem;text-align:center;position:relative;z-index:1;}
+.cta-banner h2{font-family:'Instrument Serif',serif;font-size:2.2rem;margin-bottom:0.8rem;}
+.cta-banner p{color:var(--mu2);font-size:1rem;margin-bottom:2rem;}
+
+/* FOOTER */
+footer{padding:1.8rem 3.5rem;border-top:1px solid var(--b1);display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--mu);position:relative;z-index:1;}
+
+/* ── MODAL OVERLAY ── */
+.overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.65);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:1rem;}
+.overlay.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:20px;width:100%;max-width:430px;padding:2.2rem;position:relative;animation:popIn .22s ease;max-height:92vh;overflow-y:auto;}
+@keyframes popIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mc{position:absolute;top:1rem;right:1rem;width:28px;height:28px;border-radius:50%;background:var(--s2);border:none;cursor:pointer;color:var(--mu);font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.mc:hover{background:var(--s3);color:var(--tx);}
+.modal h2{font-family:'Instrument Serif',serif;font-size:1.65rem;margin-bottom:0.25rem;}
+.modal-sub{font-size:0.83rem;color:var(--mu2);margin-bottom:1.7rem;}
+
+/* TABS */
+.tabs{display:flex;background:var(--s2);border-radius:10px;padding:3px;margin-bottom:1.4rem;}
+.tab{flex:1;padding:0.48rem;text-align:center;border-radius:8px;border:none;background:transparent;color:var(--mu2);font-family:'Space Grotesk',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;transition:all .16s;}
+.tab.active{background:var(--ac);color:#fff;}
+
+/* FORM */
+.field{margin-bottom:0.95rem;}
+.field label{display:block;font-size:0.74rem;font-weight:500;color:var(--mu2);margin-bottom:0.28rem;letter-spacing:.02em;}
+.field input:not([type="radio"]):not([type="checkbox"]),.field select{width:100%;padding:0.68rem 1rem;border-radius:9px;border:1px solid var(--b2);background:var(--s2);color:var(--tx);font-family:'Space Grotesk',sans-serif;font-size:0.9rem;outline:none;transition:border-color .15s;}
+.field input:not([type="radio"]):not([type="checkbox"]):focus,.field select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(79,110,247,.1);}
+.field input::placeholder{color:var(--mu);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+.alert{padding:0.65rem 1rem;border-radius:8px;font-size:0.82rem;margin-bottom:0.9rem;display:none;}
+.alert-err{background:rgba(244,91,105,.1);border:1px solid rgba(244,91,105,.25);color:#f87882;}
+.alert-ok{background:rgba(34,211,160,.1);border:1px solid rgba(34,211,160,.25);color:var(--gr);}
+.modal-foot{text-align:center;margin-top:1rem;font-size:0.81rem;color:var(--mu2);}
+.modal-foot a{color:var(--ac);cursor:pointer;font-weight:500;}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem;}
+  .flow-cols{grid-template-columns:1fr;}
+  .features,.flow-section{padding:4rem 1.5rem;}
+  .cta-banner{margin:0 1.5rem 4rem;padding:3rem 1.5rem;}
+  footer{flex-direction:column;gap:0.8rem;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="lm">Q</div>
+    <div class="lt">Quiz<span>Host</span></div>
+  </div>
+  <div class="nav-r">
+    <button class="btn btn-ghost" onclick="openModal('login')">Log in</button>
+    <button class="btn btn-solid" onclick="openModal('signup')">Get started free</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow"><span class="live-dot"></span>Live grading · Timed exams · Excel reports to email</div>
+  <h1>Host <em>exams</em> that<br>grade themselves</h1>
+  <p class="hero-p">Build a question paper, set your timer, share the link. Students register, take the exam, and you receive a full Excel report — automatically in your inbox.</p>
+  <div class="hero-cta">
+    <button class="btn btn-solid btn-lg" onclick="openModal('signup')">Create your first exam →</button>
+    <button class="btn btn-ghost btn-lg" onclick="document.getElementById('flowSection').scrollIntoView({behavior:'smooth'})">See how it works</button>
+  </div>
+</section>
+
+<!-- FLOW SECTION -->
+<section class="flow-section" id="flowSection">
+  <div class="sec-label">Platform architecture</div>
+  <div class="sec-title">Two flows, one seamless system</div>
+  <div class="flow-cols">
+    <div>
+      <h3>Host / Teacher flow</h3>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-bubble host-bubble">1</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Sign up / log in</div>
+            <div class="step-desc">Register as Teacher/Host. Full dashboard access.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble host-bubble">2</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Create question paper</div>
+            <div class="step-desc">MCQ, Q&amp;A, fill blank, numeric, long answer.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble host-bubble">3</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Set exam settings</div>
+            <div class="step-desc">Time limit, late policy, answers now or after exam.</div>
+            <span class="step-tag tag-amber">Flexible grading</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble host-bubble">4</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Publish → shareable link</div>
+            <div class="step-desc">Unique URL generated instantly. Share with students.</div>
+            <span class="step-tag tag-green">Link goes live</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble host-bubble">5</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Monitor live dashboard</div>
+            <div class="step-desc">See active students, submissions, timer countdown.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble host-bubble">6</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">After timer ends</div>
+            <div class="step-desc">Add pending answers → auto-grade all submissions.</div>
+            <span class="step-tag tag-amber">If answers were deferred</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble host-bubble">7</div>
+          <div class="step-body">
+            <div class="step-title">Receive Excel report via email</div>
+            <div class="step-desc">Scores, selected answers, timestamps — full .xlsx to inbox.</div>
+            <span class="step-tag tag-green">Auto-delivered</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Student flow</h3>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-bubble stu-bubble">1</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Open exam link</div>
+            <div class="step-desc">Click the link shared by the teacher.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble stu-bubble">2</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Log in to student account</div>
+            <div class="step-desc">Registered credentials required. Details captured for report.</div>
+            <span class="step-tag tag-blue">Secure auth</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble stu-bubble">3</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Take exam with timer</div>
+            <div class="step-desc">All questions visible. Timer counts down from top bar.</div>
+            <span class="step-tag tag-red">Live countdown</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble stu-bubble">4</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Submit answers</div>
+            <div class="step-desc">Before or after timer — host's late policy applies.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble stu-bubble">5</div>
+          <div class="step-line"></div>
+          <div class="step-body">
+            <div class="step-title">Instant result screen</div>
+            <div class="step-desc">Score, correct vs wrong shown immediately if answers were set.</div>
+            <span class="step-tag tag-green">Auto-graded</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-bubble stu-bubble">6</div>
+          <div class="step-body">
+            <div class="step-title">Results recorded</div>
+            <div class="step-desc">Sent to host report. Student emailed score when graded.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="sec-label">Features</div>
+  <div style="font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3vw,2.6rem);margin-bottom:0">Everything built in, nothing to configure</div>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-icon">📝</div><h3>6 question types</h3><p>MCQ, short answer, fill in the blank, true/false, numeric, and long answer — all in one paper.</p></div>
+    <div class="feat"><div class="feat-icon">⏱</div><h3>Timed exam windows</h3><p>Set a duration. Block or accept late submissions — your choice per exam.</p></div>
+    <div class="feat"><div class="feat-icon">⚡</div><h3>Flexible answer entry</h3><p>Add answers before publishing or after the exam closes. System auto-grades either way.</p></div>
+    <div class="feat"><div class="feat-icon">📊</div><h3>Excel report to email</h3><p>Every student's name, answers, score, time taken — .xlsx delivered to host inbox.</p></div>
+    <div class="feat"><div class="feat-icon">🔗</div><h3>Shareable exam link</h3><p>One URL. Works across devices. Students just open, log in, and write.</p></div>
+    <div class="feat"><div class="feat-icon">📡</div><h3>Live monitor dashboard</h3><p>Watch submissions arrive in real-time. See who's still writing, who submitted.</p></div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <h2>Ready to run your first exam?</h2>
+  <p>Create a free account in 30 seconds. No credit card, no setup.</p>
+  <button class="btn btn-solid btn-lg" onclick="openModal('signup')">Get started free →</button>
+</div>
+
+<footer>
+  <div class="lt">Quiz<span>Host</span> · Exam platform for educators</div>
+  <div>© 2025 QuizHost · All data stored locally in your browser</div>
+</footer>
+
+<!-- ══════════════ AUTH MODAL ══════════════ -->
+<div class="overlay" id="authOverlay">
+  <div class="modal">
+    <button class="mc" onclick="closeModal()">✕</button>
+
+    <!-- LOGIN -->
+    <div id="vLogin">
+      <h2>Welcome back</h2>
+      <p class="modal-sub">Sign in to your QuizHost account</p>
+      <div class="tabs" id="loginTabs">
+        <button class="tab active" onclick="setRole(this,'login','host')">Host / Teacher</button>
+        <button class="tab"        onclick="setRole(this,'login','student')">Student</button>
+      </div>
+      <div class="alert alert-err" id="liErr"></div>
+      <div class="alert alert-ok"  id="liOk">Signing you in…</div>
+      <div class="field"><label>Email address</label><input type="email" id="liEmail" placeholder="you@school.edu" autocomplete="email"></div>
+      <div class="field"><label>Password</label><input type="password" id="liPass" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn btn-solid btn-full" onclick="doLogin()">Sign in →</button>
+      <div class="modal-foot">No account? <a onclick="switchView('signup')">Create one free</a></div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="vSignup" style="display:none">
+      <h2>Create account</h2>
+      <p class="modal-sub">Join QuizHost — free forever</p>
+      <div class="tabs" id="signupTabs">
+        <button class="tab active" onclick="setRole(this,'signup','host')">Host / Teacher</button>
+        <button class="tab"        onclick="setRole(this,'signup','student')">Student</button>
+      </div>
+      <div class="alert alert-err" id="suErr"></div>
+      <div class="alert alert-ok"  id="suOk">Account created! Redirecting…</div>
+      <div class="field-row">
+        <div class="field"><label>First name</label><input type="text" id="suFirst" placeholder="Jane" autocomplete="given-name"></div>
+        <div class="field"><label>Last name</label><input type="text" id="suLast" placeholder="Smith" autocomplete="family-name"></div>
+      </div>
+      <div class="field"><label>Email address</label><input type="email" id="suEmail" placeholder="you@school.edu" autocomplete="email"></div>
+      <div class="field" id="suOrgWrap"><label>School / Institution</label><input type="text" id="suOrg" placeholder="Springfield High School"></div>
+      <div class="field" id="suRollWrap" style="display:none"><label>Roll no / Student ID <span style="color:var(--mu)">(optional)</span></label><input type="text" id="suRoll" placeholder="2024CS001"></div>
+      <div class="field"><label>Password</label><input type="password" id="suPass" placeholder="Min. 6 characters" autocomplete="new-password"></div>
+      <button class="btn btn-solid btn-full" onclick="doSignup()">Create account →</button>
+      <div class="modal-foot">Already have an account? <a onclick="switchView('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- CORE -->
+<script src="qh-core.js"></script>
+<script>
+/* ── redirect if already logged in ── */
+(function(){
+  const s = QH.session();
+  if(s && s.role === 'host')    window.location.href = 'qh2-host-dashboard.html';
+  if(s && s.role === 'student') window.location.href = 'qh2-student-dashboard.html';
+})();
+
+let loginRole = 'host', signupRole = 'host';
+
+function openModal(v){ document.getElementById('authOverlay').classList.add('open'); switchView(v); }
+function closeModal(){ document.getElementById('authOverlay').classList.remove('open'); clearAlerts(); }
+document.getElementById('authOverlay').addEventListener('click', e => { if(e.target.id==='authOverlay') closeModal(); });
+
+function switchView(v){
+  document.getElementById('vLogin').style.display  = v==='login'  ? '' : 'none';
+  document.getElementById('vSignup').style.display = v==='signup' ? '' : 'none';
+  clearAlerts();
+}
+
+function clearAlerts(){ ['liErr','liOk','suErr','suOk'].forEach(id => { const el=document.getElementById(id); el.style.display='none'; el.textContent=''; }); }
+function showAlert(id,msg){ const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; }
+
+function setRole(btn, view, role){
+  if(view==='login')  loginRole  = role;
+  else                signupRole = role;
+  btn.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(view==='signup'){
+    document.getElementById('suOrgWrap').style.display  = role==='host'    ? '' : 'none';
+    document.getElementById('suRollWrap').style.display = role==='student' ? '' : 'none';
+  }
+}
+
+function doLogin(){
+  clearAlerts();
+  const email = document.getElementById('liEmail').value.trim();
+  const pass  = document.getElementById('liPass').value;
+  if(!email||!pass){ showAlert('liErr','Please fill in all fields.'); return; }
+  const res = QH.login({ email, password:pass, role:loginRole });
+  if(!res.ok){ showAlert('liErr', res.err); return; }
+  showAlert('liOk','✓ Signed in! Redirecting…');
+  setTimeout(()=>{ window.location.href = res.user.role==='host' ? 'qh2-host-dashboard.html' : 'qh2-student-dashboard.html'; }, 900);
+}
+
+function doSignup(){
+  clearAlerts();
+  const first = document.getElementById('suFirst').value.trim();
+  const last  = document.getElementById('suLast').value.trim();
+  const email = document.getElementById('suEmail').value.trim();
+  const pass  = document.getElementById('suPass').value;
+  const org   = document.getElementById('suOrg').value.trim();
+  const roll  = document.getElementById('suRoll').value.trim();
+  if(!first||!last||!email||!pass){ showAlert('suErr','Please fill in all required fields.'); return; }
+  const res = QH.register({ firstName:first, lastName:last, email, password:pass, role:signupRole, org, roll });
+  if(!res.ok){ showAlert('suErr', res.err); return; }
+  showAlert('suOk','✓ Account created! Redirecting…');
+  setTimeout(()=>{ window.location.href = res.user.role==='host' ? 'qh2-host-dashboard.html' : 'qh2-student-dashboard.html'; }, 1100);
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') closeModal();
+  if(e.key==='Enter'){
+    if(document.getElementById('vLogin').style.display!=='none')  doLogin();
+    if(document.getElementById('vSignup').style.display!=='none') doSignup();
+  }
+});
+</script>
+</body>
+</html>
